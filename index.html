@@ -199,6 +199,8 @@ nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.25;s
 /* Liquid Glass: Materialwerte angelehnt an zakisheriff/Liquid-Glass (MIT) */
 :root{--g-fill:rgb(255 255 255 / .46);--g-edge:rgb(0 0 0 / .08);--g-rim:rgb(255 255 255 / .95);--g-rim2:rgb(255 255 255 / .15);--g-lens:rgb(0 0 0 / .08);--g-shadow:0 8px 28px rgb(0 0 0 / .12),0 1px 3px rgb(0 0 0 / .08)}
 @media (prefers-color-scheme:dark){:root{--g-fill:rgb(112 118 134 / .24);--g-edge:rgb(255 255 255 / .1);--g-rim:rgb(255 255 255 / .42);--g-rim2:rgb(255 255 255 / .04);--g-lens:rgb(255 255 255 / .12);--g-shadow:0 6px 22px rgb(0 0 0 / .4)}}
+/* iOS-Home-Bildschirm mit durchscheinender Statusleiste: Seite ist sonst unten um deren Höhe zu kurz */
+@media (display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top))}}
 body{background:var(--bg)}
 /* Verlauf bis ganz nach oben, hinter Statusleiste und Dynamic Island */
 body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:100vh;height:100lvh;background:radial-gradient(120% 55% at 0% 0%,oklch(0.75 0.11 245 / .4),transparent 70%),linear-gradient(oklch(0.72 0.12 245 / .35),transparent 30%)}
