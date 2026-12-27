@@ -93,6 +93,9 @@ html,body{overscroll-behavior-y:contain}
 .good{color:var(--good);font-weight:600}.good::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}.bad{color:var(--bad)}
 .p label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .p input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
+[data-view=pass] .bar i{animation:load 1s .15s cubic-bezier(.3,.8,.3,1) backwards;transition:width .6s}
+@keyframes load{from{width:0}}
+@media (prefers-reduced-motion:reduce){[data-view=pass] .bar i{animation:none!important}}
 #total{padding:16px;font-weight:600}
 </style>
 <div data-view="pass" hidden>
@@ -128,6 +131,17 @@ html,body{overscroll-behavior-y:contain}
 <p id="fav"></p>
 <div class="group ring"><svg id="pie" viewBox="0 0 180 180" role="img" aria-label="Ringdiagramm der Skigebiete"></svg><ul id="legend"></ul></div>
 </div>
+<style>
+#list{list-style:none;margin:0;padding:0}
+#list li{justify-content:flex-start;padding-top:12px;padding-bottom:12px}
+#list .dot{align-self:flex-start;margin:6px 0 0}
+#list .info{flex:1;min-width:0}
+#list .acts{display:flex;gap:6px;flex:none}
+#list button{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 10px;border-radius:calc(var(--radius) - var(--pad));background:var(--fill);color:var(--acc);font-size:15px;font-weight:600}
+#list button.del{color:var(--bad)}
+#list button.sure{background:var(--bad);color:var(--on)}
+#list button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+</style>
 <div data-view="list" hidden>
 <ul id="list" class="group"></ul>
 <h2 id="count"></h2>
@@ -183,6 +197,14 @@ for(const k in PEOPLE){
   try{await db.doc("passes/"+s).set(data)}catch(e){$("status").textContent="Preis konnte nicht gespeichert werden."}};
 }
 
+const PENCIL=["M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z","m15 5 4 4"];
+const TRASH=["M10 11v6","M14 11v6","M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6","M3 6h18","M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"];
+function iconBtn(name,paths,cls){
+ const b=el("button",null,cls),s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ b.type="button";b.setAttribute("aria-label",name);s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");
+ for(const d of paths){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);s.append(p)}
+ b.append(s);return b;
+}
 function render(){
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date))])].sort().reverse();
  $("season").replaceChildren(...seasons.map(s=>{const o=el("option",label(s));o.value=s;return o}));$("season").value=season;
@@ -194,20 +216,21 @@ function render(){
   x.info.textContent=`${mine.length} ${mine.length===1?"Tag":"Tage"} · Tageskarten ${chf(sum)}`;
   x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
   x.res.className=!price?"mut":sum>=price?"good":"bad";
-  x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)} bis zum Break-even`;
+  x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)}`;
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
  $("total").textContent=`Familie: Tageskarten ${chf(sumAll)}`+(allSet?` · Jahreskarten ${chf(passAll)} · ${sumAll>=passAll?"Gewinn "+chf(sumAll-passAll):"es fehlen "+chf(passAll-sumAll)}`:"");
  pie(rows);
  $("count").textContent=rows.length?`${rows.length} ${rows.length===1?"Skitag":"Skitage"} in dieser Saison`:"";
  $("list").replaceChildren(...rows.map(v=>{
-  const li=el("li",null,"cell"),info=el("div"),acts=el("div",null,"acts");
+  const li=el("li",null,"cell"),dot=el("span",null,"dot"),info=el("div",null,"info"),acts=el("div",null,"acts");
   const cost=v.people.reduce((s,k)=>s+AREAS[v.area][PEOPLE[k].t],0);
-  info.append(el("strong",new Date(v.date+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"})+" · "+AREAS[v.area].n),el("div",v.people.map(k=>PEOPLE[k].n).join(", ")+" · "+chf(cost),"mut"));
-  const e=el("button","Bearbeiten"),d=el("button",delId===v.id?"Wirklich löschen?":"Löschen",delId===v.id?"bad":"");
+  dot.style.background=AREAS[v.area].c;
+  info.append(el("strong",AREAS[v.area].n),el("div",new Date(v.date+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}),"mut"),el("div",v.people.map(k=>PEOPLE[k].n).join(", ")+" · "+chf(cost),"mut"));
+  const sure=delId===v.id,e=iconBtn("Bearbeiten",PENCIL),d=sure?el("button","Löschen?","del sure"):iconBtn("Löschen",TRASH,"del");
   e.onclick=()=>startEdit(v);
   d.onclick=async()=>{if(delId!==v.id){delId=v.id;render();return}delId=null;try{await db.doc("visits/"+v.id).delete();if(editId===v.id)resetForm()}catch(x){$("status").textContent="Löschen fehlgeschlagen.";render()}};
-  acts.append(e,d);li.append(info,acts);return li}));
+  acts.append(e,d);li.append(dot,info,acts);return li}));
  if(!rows.length)$("list").append(el("li",loaded?"Noch keine Skitage in dieser Saison.":"Noch nicht geladen.","cell mut"));
 }
 
