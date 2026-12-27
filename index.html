@@ -128,7 +128,6 @@ html,body{overscroll-behavior-y:contain}
 <div data-view="pass" hidden>
 <div class="group" id="pct"><b id="pctNum">–</b><span class="mut" id="pctText"></span></div>
 <div id="stats"></div>
-<div class="group" id="total"></div>
 </div>
 <style>
 .hero{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:inset 0 1px 0 var(--hi);background:oklch(0.75 0.11 245);background:linear-gradient(in oklch 180deg,oklch(0.68 0.14 255),oklch(0.93 0.04 220))}
@@ -184,7 +183,7 @@ html,body{overscroll-behavior-y:contain}
 </style>
 <div data-view="set" hidden>
 <div data-sub="root">
-<h2 id="setSeason"></h2>
+<h2>Preise</h2>
 <div class="group">
 <button type="button" class="cell row-nav" data-go="day"><span class="badge" style="background:oklch(0.55 0.17 255)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><span class="grow">Tageskarte</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
 <button type="button" class="cell row-nav" data-go="year"><span class="badge" style="background:oklch(0.55 0.13 165)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg></span><span class="grow">Jahreskarte</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
@@ -402,7 +401,6 @@ function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
  $("season").replaceChildren(...seasons.map(s=>{const o=el("option",label(s));o.value=s;return o}));$("season").value=season;
- $("setSeason").textContent="Saison "+label(season);
  $("delSeason").textContent=`Saison ${label(season)} löschen`;
  const nx=nextSeason(seasons[0]);$("newSeason").textContent=armed?`Saison ${label(nx)} wirklich erstellen?`:`Neue Saison ${label(nx)} erstellen`;
  const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
@@ -410,13 +408,12 @@ function render(){
  for(const k in PEOPLE){
   const mine=rows.filter(v=>v.people.includes(k)),sum=mine.reduce((s,v)=>s+cost(v,k),0),price=+(passes[season]?.[k])||0,x=stat[k];
   sumAll+=sum;passAll+=price;if(price&&sum>=price)winners.push(k);if(!price)allSet=false;
-  x.info.textContent=`${mine.length} ${mine.length===1?"Skitag":"Skitage"} · Wert der Tageskarten ${chf(sum)}`;
+  x.info.textContent=`${mine.length} ${mine.length===1?"Skitag":"Skitage"} · Wert der Tageskarten: ${chf(sum)}`;
   x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
   x.res.className=!price?"mut":sum>=price?"good":"bad";
   x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)}${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
- $("total").textContent=`Familie: Tageskarten ${chf(sumAll)}`+(allSet?` · Jahreskarten ${chf(passAll)} · ${sumAll>=passAll?"Gewinn "+chf(sumAll-passAll):"es fehlen "+chf(passAll-sumAll)}`:"");
  $("pctNum").textContent=allSet?Math.floor(sumAll/passAll*100)+" %":"–";
  $("pctText").textContent=allSet?"aller Kosten herausgeschlagen":"Jahreskartenpreise in den Einstellungen erfassen";
  pie(rows);celebrate();
