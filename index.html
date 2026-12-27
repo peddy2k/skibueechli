@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skitage">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#f3f3f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1014" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,6 +28,15 @@ input,select,button{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 </style>
 </head>
 <body>
+<style>
+#splash{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:30;display:grid;place-content:center;background:oklch(0.27 0.09 258);pointer-events:none;animation:splash-out .3s ease-in .9s forwards}
+#splash img{width:144px;height:144px;border-radius:32px;box-shadow:0 16px 48px rgb(0 0 0 / .35);animation:splash-in .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes splash-in{from{opacity:0;scale:.8}}
+@keyframes splash-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash img{animation:none}}
+</style>
+<div id="splash" aria-hidden="true"><img src="icon-512.png" alt=""></div>
+<script>try{if(sessionStorage.getItem("tab"))document.getElementById("splash").remove()}catch(e){}</script>
 <style>
 main{max-width:600px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 header{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:16px}
@@ -189,7 +199,11 @@ nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.25;s
 /* Liquid Glass: Materialwerte angelehnt an zakisheriff/Liquid-Glass (MIT) */
 :root{--g-fill:rgb(255 255 255 / .46);--g-edge:rgb(0 0 0 / .08);--g-rim:rgb(255 255 255 / .95);--g-rim2:rgb(255 255 255 / .15);--g-lens:rgb(0 0 0 / .08);--g-shadow:0 8px 28px rgb(0 0 0 / .12),0 1px 3px rgb(0 0 0 / .08)}
 @media (prefers-color-scheme:dark){:root{--g-fill:rgb(112 118 134 / .24);--g-edge:rgb(255 255 255 / .1);--g-rim:rgb(255 255 255 / .42);--g-rim2:rgb(255 255 255 / .04);--g-lens:rgb(255 255 255 / .12);--g-shadow:0 6px 22px rgb(0 0 0 / .4)}}
-body{background:var(--bg) radial-gradient(120% 55% at 0% 0%,oklch(0.75 0.11 245 / .28),transparent 70%) fixed}
+body{background:var(--bg)}
+/* Verlauf bis ganz nach oben, hinter Statusleiste und Dynamic Island */
+body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:100vh;height:100lvh;background:radial-gradient(120% 55% at 0% 0%,oklch(0.75 0.11 245 / .4),transparent 70%),linear-gradient(oklch(0.72 0.12 245 / .35),transparent 30%)}
+/* Sorgt dafür, dass die weisse Uhrzeit lesbar bleibt (Höhe 0 ohne Statusleiste) */
+html::after{content:"";position:fixed;z-index:4;pointer-events:none;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) * 1.3);background:linear-gradient(oklch(0.5 0.13 252) 0,oklch(0.55 0.13 250 / .75) 55%,transparent)}
 body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:45vh;background:radial-gradient(90% 80% at 90% 100%,oklch(0.75 0.13 195 / .22),transparent 70%),radial-gradient(80% 70% at 0% 100%,oklch(0.7 0.14 295 / .18),transparent 70%)}
 nav,.pill,#logout,#newSeason,#cancel,summary.group{background:var(--g-fill)!important;-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow)!important;border:0!important;isolation:isolate}
 nav,.pill,#logout,#newSeason,#cancel,summary.group,#save{position:relative}
