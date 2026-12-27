@@ -172,6 +172,7 @@ details[open] summary svg{transform:rotate(90deg)}
 <details><summary class="group cell">Jahreskarte <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><h2>Preis pro Person in Fr.</h2><div class="group" id="jk"></div></details>
 <button type="button" class="big" id="newSeason" disabled></button>
 <button type="button" class="big" id="logout">Abmelden</button>
+<button type="button" class="big" id="delSeason" disabled></button>
 </div>
 <div data-view="list" hidden>
 <ul id="list" class="group"></ul>
@@ -184,7 +185,43 @@ nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:cen
 nav button[aria-current=page]{background:var(--fill);color:var(--acc)}
 nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<style>
+/* Liquid Glass: Materialwerte angelehnt an zakisheriff/Liquid-Glass (MIT) */
+:root{--g-fill:rgb(255 255 255 / .46);--g-edge:rgb(0 0 0 / .08);--g-rim:rgb(255 255 255 / .95);--g-rim2:rgb(255 255 255 / .15);--g-lens:rgb(0 0 0 / .08);--g-shadow:0 8px 28px rgb(0 0 0 / .12),0 1px 3px rgb(0 0 0 / .08)}
+@media (prefers-color-scheme:dark){:root{--g-fill:rgb(112 118 134 / .24);--g-edge:rgb(255 255 255 / .1);--g-rim:rgb(255 255 255 / .42);--g-rim2:rgb(255 255 255 / .04);--g-lens:rgb(255 255 255 / .12);--g-shadow:0 6px 22px rgb(0 0 0 / .4)}}
+body{background:var(--bg) radial-gradient(120% 55% at 0% 0%,oklch(0.75 0.11 245 / .28),transparent 70%) fixed}
+body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:45vh;background:radial-gradient(90% 80% at 90% 100%,oklch(0.75 0.13 195 / .22),transparent 70%),radial-gradient(80% 70% at 0% 100%,oklch(0.7 0.14 295 / .18),transparent 70%)}
+nav,.pill,#logout,#newSeason,#cancel,summary.group{background:var(--g-fill)!important;-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow)!important;border:0!important;isolation:isolate}
+nav,.pill,#logout,#newSeason,#cancel,summary.group,#save{position:relative}
+/* Lichtkante: hell an den diagonalen Ecken */
+nav::before,#logout::before,#newSeason::before,#cancel::before,summary.group::before,#save::before,.lens::before{content:""!important;position:absolute!important;inset:0!important;border:0!important;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--g-rim),var(--g-rim2) 30%,var(--g-edge) 50%,var(--g-rim2) 70%,var(--g-rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.pill{box-shadow:var(--g-shadow),inset 0 1px 0 var(--g-rim),inset 0 0 0 1px var(--g-edge)!important}
+#save{box-shadow:0 8px 24px oklch(0.53 0.19 255 / .35),inset 0 8px 16px -8px rgb(255 255 255 / .45)}
+#logout:active,#newSeason:active,#cancel:active,#save:active,.pill:active{scale:1.04}
+#logout,#newSeason,#cancel,#save,.pill{transition:scale .35s cubic-bezier(.3,1.6,.5,1)}
+nav{position:fixed!important;bottom:calc(14px + env(safe-area-inset-bottom));padding:5px;touch-action:none;-webkit-user-select:none;user-select:none}
+.lens{position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:calc(var(--r) - 5px);background:var(--g-lens);translate:calc(var(--i,0) * 100%) 0;transition:translate .5s cubic-bezier(.3,1.35,.45,1),scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+nav.drag .lens{scale:1.14 1.22;background:rgb(255 255 255 / .12);box-shadow:0 10px 30px rgb(0 0 0 / .18);transition:scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+nav button[aria-current=page]{background:none!important}
+nav button svg{transition:scale .35s cubic-bezier(.3,1.7,.5,1)}
+nav button[aria-current=page] svg{scale:1.1}
+@media (prefers-reduced-transparency:reduce){nav,.pill,#logout,#newSeason,#cancel,summary.group{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+<style>
+#delSeason{background:var(--card);color:var(--bad);box-shadow:inset 0 1px 0 var(--hi)}
+dialog{width:min(340px,calc(100% - 48px));border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);background:var(--card);color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),var(--shadow);text-align:center}
+dialog::backdrop{background:rgb(0 0 0 / .4)}
+dialog h3{margin:8px 0;font-size:19px}
+dialog div{display:flex;gap:8px;margin-top:16px}
+dialog button{flex:1;min-height:48px;border-radius:calc(var(--radius) - var(--pad));background:var(--fill);font-weight:600}
+dialog #delYes{background:var(--bad);color:var(--on)}
+</style>
+<dialog id="delDialog" aria-labelledby="delTitle">
+<h3 id="delTitle"></h3><p id="delText" class="mut"></p>
+<div><button type="button" id="delNo" autofocus>Abbrechen</button><button type="button" id="delYes">Löschen</button></div>
+</dialog>
 <nav aria-label="Tabs">
+<span class="lens" aria-hidden="true"></span>
 <button type="button" data-tab="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>Erfassen</button>
 <button type="button" data-tab="pass"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>Jahreskarte</button>
 <button type="button" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>Statistik</button>
@@ -230,7 +267,7 @@ function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").text
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
 const TITLES={add:"Erfassen",pass:"Jahreskarte",stats:"Statistik",list:"Skitage",set:"Einstellungen"};
 let tab="add";
-function show(t){tab=t;if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
+function show(t){tab=t;document.querySelector("nav").style.setProperty("--i",Object.keys(TITLES).indexOf(t));if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
 show("add");
 
@@ -291,11 +328,40 @@ $("newSeason").onclick=async()=>{
  try{await db.doc("passes/"+nx).set({mami:from.mami||0,daedi:from.daedi||0,nina:from.nina||0,rates:ratesFor(latest)});season=nx;render()}
  catch(e){$("status").textContent="Saison konnte nicht erstellt werden.";render()}
 };
+// Linse mit dem Finger über die Tab-Leiste ziehen
+{const nav=document.querySelector("nav"),names=[...nav.querySelectorAll("button")].map(b=>b.dataset.tab);
+ let x0=null,dragged=false;
+ const pos=x=>{const r=nav.getBoundingClientRect(),w=(r.width-10)/names.length;return Math.max(0,Math.min(names.length-1,(x-r.left-5)/w-.5))};
+ nav.addEventListener("pointerdown",e=>{x0=e.clientX;dragged=false});
+ addEventListener("pointermove",e=>{if(x0===null||(!dragged&&Math.abs(e.clientX-x0)<8))return;dragged=true;nav.classList.add("drag");const i=pos(e.clientX);nav.style.setProperty("--i",i);const t=names[Math.round(i)];if(t!==tab){show(t);nav.style.setProperty("--i",i)}});
+ const end=()=>{if(x0===null)return;x0=null;nav.classList.remove("drag");nav.style.setProperty("--i",names.indexOf(tab))};
+ addEventListener("pointerup",end);addEventListener("pointercancel",end);
+ nav.addEventListener("click",e=>{if(dragged&&e.detail){e.stopPropagation();dragged=false}},true);
+}
+// Ganze Saison löschen, erst nach Warnung
+let delTarget=null;
+$("delSeason").onclick=()=>{
+ delTarget=season;const n=visits.filter(v=>seasonOf(v.date)===delTarget).length;
+ $("delTitle").textContent=`Saison ${label(delTarget)} löschen?`;
+ $("delText").textContent=`${n} ${n===1?"Skitag":"Skitage"} und alle Preise dieser Saison werden gelöscht. Das lässt sich nicht rückgängig machen.`;
+ $("delDialog").showModal();
+};
+$("delNo").onclick=()=>$("delDialog").close();
+$("delYes").onclick=async()=>{
+ const s=delTarget;$("delDialog").close();$("delSeason").disabled=true;
+ try{
+  for(const v of visits.filter(v=>seasonOf(v.date)===s))await db.doc("visits/"+v.id).delete();
+  if(passes[s])await db.doc("passes/"+s).delete();
+  resetForm();season=seasonOf(today());$("status").textContent="";
+ }catch(e){$("status").textContent="Saison konnte nicht vollständig gelöscht werden."}
+ $("delSeason").disabled=false;render();
+};
 function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
  $("season").replaceChildren(...seasons.map(s=>{const o=el("option",label(s));o.value=s;return o}));$("season").value=season;
  $("setSeason").textContent="Saison "+label(season);
+ $("delSeason").textContent=`Saison ${label(season)} löschen`;
  const nx=nextSeason(seasons[0]);$("newSeason").textContent=armed?`Saison ${label(nx)} wirklich erstellen?`:`Neue Saison ${label(nx)} erstellen`;
  const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
  let sumAll=0,passAll=0,allSet=true;winners=[];
@@ -395,13 +461,13 @@ const adapter={
  collection:t=>({add:d=>done(sb.from(t).insert(d)),onSnapshot:f=>{listeners[t]=f}}),
  doc:path=>{const [t,id]=path.split("/");return{
   set:d=>done(t==="passes"?sb.from(t).upsert({season:id,mami:d.mami||0,daedi:d.daedi||0,nina:d.nina||0,rates:d.rates||null}):sb.from(t).update(d).eq("id",id)),
-  delete:()=>done(sb.from(t).delete().eq("id",id))}}
+  delete:()=>done(sb.from(t).delete().eq(t==="passes"?"season":"id",id))}}
 };
 async function start(){
  $("login").hidden=true;db=adapter;
  db.collection("visits").onSnapshot(q=>{loaded=true;fail("");$("save").disabled=busy;
   visits=q.docs.map(d=>({...d.data(),id:d.id})).filter(v=>AREAS[v.area]).map(v=>({...v,people:v.people.filter(k=>PEOPLE[k])}));render()});
- db.collection("passes").onSnapshot(q=>{passes={};q.docs.forEach(d=>passes[d.id]=d.data());for(const k in stat)stat[k].inp.disabled=false;for(const r of rateInputs)r.i.disabled=false;$("newSeason").disabled=false;render()});
+ db.collection("passes").onSnapshot(q=>{passes={};q.docs.forEach(d=>passes[d.id]=d.data());for(const k in stat)stat[k].inp.disabled=false;for(const r of rateInputs)r.i.disabled=false;$("newSeason").disabled=false;$("delSeason").disabled=false;render()});
  await refresh();
 }
 $("login").onsubmit=async e=>{
