@@ -61,11 +61,12 @@ label.cell{cursor:pointer}
 #areas .tile input:checked::after{content:none}
 .tile svg{width:34px;height:34px;fill:none;stroke:var(--c);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 .tile{isolation:isolate;transition:color .3s}
-.tile::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in oklch,var(--c),black 30%);clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .45s cubic-bezier(.3,.7,.4,1)}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(in oklch 165deg,var(--c),color-mix(in oklch,var(--c),black 28%));opacity:0;scale:.88;transition:opacity .3s ease,scale .45s cubic-bezier(.3,1.4,.5,1)}
 .tile:has(:checked){color:#fff}
-.tile:has(:checked)::before{clip-path:circle(150% at var(--x,50%) var(--y,50%))}
-.tile.go path{stroke-dasharray:1;animation:draw .6s ease-out}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tile:has(:checked)::before{opacity:1;scale:1}
+.tile svg{transition:translate .45s cubic-bezier(.3,1.8,.5,1),scale .45s cubic-bezier(.3,1.8,.5,1),stroke .3s}
+.tile:has(:checked) svg{translate:0 -4px;scale:1.15}
+.tile:active{scale:.96}
 .tile:has(:checked) svg{stroke:#fff}
 .tile:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 #people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
@@ -83,7 +84,7 @@ label.cell{cursor:pointer}
 .tick path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s}
 .face:has(:checked) .tick{scale:1}
 .face:has(:checked) .tick path{stroke-dashoffset:0;transition-delay:.15s}
-@media (prefers-reduced-motion:reduce){.tile::before,.tick,.tick path{transition:none}.tile.go path,.face.go{animation:none}}
+@media (prefers-reduced-motion:reduce){.tile::before,.tile svg,.tick,.tick path{transition:none}.face.go{animation:none}}
 .rates input{width:110px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
 #save{display:flex;align-items:center;justify-content:center;gap:8px}
 .swap{display:grid}.swap svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,filter .2s,transform .2s}
@@ -293,7 +294,7 @@ function chips(box,type,name,items){for(const k in items){const l=el("label",nul
 const PIC=["m8 3 4 8 5-5 5 15H2L8 3z"];
 for(const k in AREAS){
  const l=el("label",null,"tile"),i=el("input"),s=document.createElementNS("http://www.w3.org/2000/svg","svg"),path=document.createElementNS("http://www.w3.org/2000/svg","path");
- i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");path.setAttribute("d",PIC[0]);path.setAttribute("pathLength","1");s.append(path);
+ i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");path.setAttribute("d",PIC[0]);s.append(path);
  l.style.setProperty("--c",AREAS[k].c);l.append(i,s,el("span",AREAS[k].n));$("areas").append(l);
 }for(const k in PEOPLE){
  const l=el("label",null,"face"),i=el("input"),img=el("img");
@@ -301,9 +302,8 @@ for(const k in AREAS){
  const t=el("span",null,"tick");t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg>';
  l.append(i,img,t);$("people").append(l);
 }
-// Auswahl animieren: Farbe breitet sich vom Fingerpunkt aus, Berg zeichnet sich, Bild federt
-$("areas").addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(!t)return;const r=t.getBoundingClientRect();t.style.setProperty("--x",e.clientX-r.left+"px");t.style.setProperty("--y",e.clientY-r.top+"px")});
-for(const id of ["areas","people"]){
+// Personenbild federt beim Antippen
+for(const id of ["people"]){
  $(id).addEventListener("change",e=>{const l=e.target.closest("label");l.classList.remove("go");void l.offsetWidth;l.classList.add("go")});
  $(id).addEventListener("animationend",e=>e.target.closest("label")?.classList.remove("go"));
 }
