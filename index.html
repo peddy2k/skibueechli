@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Familien-Skitage</title>
+<title>Skibüechli</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Skitage">
+<meta name="apple-mobile-web-app-title" content="Skibüechli">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#f3f3f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1014" media="(prefers-color-scheme: dark)">
@@ -29,13 +29,14 @@ input,select,button{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 </head>
 <body>
 <style>
-#splash{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:30;display:grid;place-content:center;background:oklch(0.27 0.09 258);pointer-events:none;animation:splash-out .3s ease-in .9s forwards}
+#splash{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:30;display:grid;place-content:center;justify-items:center;gap:20px;background:oklch(0.27 0.09 258);pointer-events:none;animation:splash-out .3s ease-in .9s forwards}
 #splash img{width:144px;height:144px;border-radius:32px;box-shadow:0 16px 48px rgb(0 0 0 / .35);animation:splash-in .5s cubic-bezier(.3,1.5,.5,1) both}
+#splash b{color:#fff;font-size:30px;letter-spacing:-.02em;animation:splash-in .5s .1s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes splash-in{from{opacity:0;scale:.8}}
 @keyframes splash-out{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#splash img{animation:none}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash b{animation:none}}
 </style>
-<div id="splash" aria-hidden="true"><img src="icon-512.png" alt=""></div>
+<div id="splash" aria-hidden="true"><img src="icon-512.png" alt=""><b>Skibüechli</b></div>
 <script>try{if(sessionStorage.getItem("tab"))document.getElementById("splash").remove()}catch(e){}</script>
 <style>
 main{max-width:600px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
@@ -103,7 +104,7 @@ html,body{overscroll-behavior-y:contain}
 #logout{background:var(--card);color:var(--bad)}
 </style>
 <form id="login" hidden>
-<img src="icon-192.png" alt=""><h1>Familien-Skitage</h1>
+<img src="icon-192.png" alt=""><h1>Skibüechli</h1>
 <input id="email" type="email" placeholder="E-Mail" autocomplete="username" required>
 <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password" required>
 <button class="big" style="background:var(--acc);color:var(--on)">Anmelden</button>
