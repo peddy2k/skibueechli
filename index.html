@@ -111,7 +111,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 <style>
 .p{padding:14px 16px;margin-bottom:14px}
-.ph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ph{display:flex;flex-direction:column;gap:2px}
 .bar{height:8px;background:var(--fill);border-radius:5px;overflow:hidden;margin:10px 0}
 .bar i{display:block;height:100%;border-radius:inherit;background:var(--acc);background:linear-gradient(in oklch 90deg,var(--acc),var(--acc2))}.bar i.ok{background:var(--good);background:linear-gradient(in oklch 90deg,var(--good),var(--good2))}
 .good{color:var(--good);font-weight:600}.good::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}.bad{color:var(--bad)}
@@ -410,7 +410,7 @@ function render(){
  for(const k in PEOPLE){
   const mine=rows.filter(v=>v.people.includes(k)),sum=mine.reduce((s,v)=>s+cost(v,k),0),price=+(passes[season]?.[k])||0,x=stat[k];
   sumAll+=sum;passAll+=price;if(price&&sum>=price)winners.push(k);if(!price)allSet=false;
-  x.info.textContent=`${mine.length} ${mine.length===1?"Tag":"Tage"} · Tageskarten ${chf(sum)}`;
+  x.info.textContent=`${mine.length} ${mine.length===1?"Skitag":"Skitage"} · Wert der Tageskarten ${chf(sum)}`;
   x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
   x.res.className=!price?"mut":sum>=price?"good":"bad";
   x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)}${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
@@ -418,7 +418,7 @@ function render(){
  }
  $("total").textContent=`Familie: Tageskarten ${chf(sumAll)}`+(allSet?` · Jahreskarten ${chf(passAll)} · ${sumAll>=passAll?"Gewinn "+chf(sumAll-passAll):"es fehlen "+chf(passAll-sumAll)}`:"");
  $("pctNum").textContent=allSet?Math.floor(sumAll/passAll*100)+" %":"–";
- $("pctText").textContent=allSet?"Familie herausgeschlagen":"Jahreskartenpreise in den Einstellungen erfassen";
+ $("pctText").textContent=allSet?"aller Kosten herausgeschlagen":"Jahreskartenpreise in den Einstellungen erfassen";
  pie(rows);celebrate();
  $("count").textContent=rows.length?`${rows.length} ${rows.length===1?"Skitag":"Skitage"} in dieser Saison`:"";
  $("list").replaceChildren(...rows.map(v=>{
