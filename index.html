@@ -97,6 +97,7 @@ html,body{overscroll-behavior-y:contain}
 </form>
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></div>
 <main>
+<button type="button" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Einstellungen</button>
 <header><h1 id="title">Erfassen</h1><select id="season" class="pill" aria-label="Saison"></select></header>
 <div id="status" role="status">Verbinde …</div>
 <div data-view="add">
@@ -168,21 +169,40 @@ html,body{overscroll-behavior-y:contain}
 #list button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>
-[data-view=set] details{margin-bottom:14px}
-[data-view=set] summary{list-style:none;cursor:pointer;font-weight:600}
-[data-view=set] summary::-webkit-details-marker{display:none}
-summary svg{width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
-details[open] summary svg{transform:rotate(90deg)}
+[data-sub=root]:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.row-nav{width:100%;text-align:left;justify-content:flex-start;min-height:60px}
+.row-nav~.row-nav::before{left:62px!important}
+.grow{flex:1}
+.badge{width:32px;height:32px;border-radius:calc(var(--radius) - var(--pad));display:grid;place-content:center;color:#fff;flex:none}
+.badge svg,.chev svg,#back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;display:block}
+.chev{color:var(--mut)}
+#back{display:flex;align-items:center;gap:2px;min-height:44px;margin-bottom:4px;color:var(--acc);font-weight:600}
 #jk input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
-#newSeason{background:var(--card);color:var(--acc);box-shadow:inset 0 1px 0 var(--hi)}
+#newSeason{background:var(--card);color:var(--acc);margin-top:0}
+#delSeason{background:var(--card);color:var(--bad)}
+.foot{margin-top:auto;padding-top:24px}
 </style>
 <div data-view="set" hidden>
+<div data-sub="root">
 <h2 id="setSeason"></h2>
-<details><summary class="group cell">Tageskarte <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div id="rates"></div></details>
-<details><summary class="group cell">Jahreskarte <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><h2>Preis pro Person in Fr.</h2><div class="group" id="jk"></div></details>
+<div class="group">
+<button type="button" class="cell row-nav" data-go="day"><span class="badge" style="background:oklch(0.55 0.17 255)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><span class="grow">Tageskarte</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+<button type="button" class="cell row-nav" data-go="year"><span class="badge" style="background:oklch(0.55 0.13 165)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg></span><span class="grow">Jahreskarte</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+</div>
+<h2>Verwaltung</h2>
+<div class="group">
+<button type="button" class="cell row-nav" data-go="season"><span class="badge" style="background:oklch(0.57 0.17 45)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><span class="grow">Saisons verwalten</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+</div>
+<div class="foot"><button type="button" class="big" id="logout">Abmelden</button></div>
+</div>
+<div data-sub="day" hidden><div id="rates"></div><h2>Preise gelten für die oben gewählte Saison.</h2></div>
+<div data-sub="year" hidden><h2>Preis pro Person in Fr.</h2><div class="group" id="jk"></div></div>
+<div data-sub="season" hidden>
+<h2>Neue Saison, Preise werden übernommen</h2>
 <button type="button" class="big" id="newSeason" disabled></button>
-<button type="button" class="big" id="logout">Abmelden</button>
+<h2>Oben gewählte Saison mit allen Skitagen entfernen</h2>
 <button type="button" class="big" id="delSeason" disabled></button>
+</div>
 </div>
 <div data-view="list" hidden>
 <ul id="list" class="group"></ul>
@@ -207,24 +227,23 @@ body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:10
 /* Sorgt dafür, dass die weisse Uhrzeit lesbar bleibt (Höhe 0 ohne Statusleiste) */
 html::after{content:"";position:fixed;z-index:4;pointer-events:none;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) * 1.3);background:linear-gradient(oklch(0.5 0.13 252) 0,oklch(0.55 0.13 250 / .75) 55%,transparent)}
 body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:45vh;background:radial-gradient(90% 80% at 90% 100%,oklch(0.75 0.13 195 / .22),transparent 70%),radial-gradient(80% 70% at 0% 100%,oklch(0.7 0.14 295 / .18),transparent 70%)}
-nav,.pill,#logout,#newSeason,#cancel,summary.group{background:var(--g-fill)!important;-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow)!important;border:0!important;isolation:isolate}
-nav,.pill,#logout,#newSeason,#cancel,summary.group,#save{position:relative}
+nav,.pill,#logout,#newSeason,#delSeason,#cancel,summary.group{background:var(--g-fill)!important;-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow)!important;border:0!important;isolation:isolate}
+nav,.pill,#logout,#newSeason,#delSeason,#cancel,summary.group,#save{position:relative}
 /* Lichtkante: hell an den diagonalen Ecken */
-nav::before,#logout::before,#newSeason::before,#cancel::before,summary.group::before,#save::before,.lens::before{content:""!important;position:absolute!important;inset:0!important;border:0!important;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--g-rim),var(--g-rim2) 30%,var(--g-edge) 50%,var(--g-rim2) 70%,var(--g-rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+nav::before,#logout::before,#newSeason::before,#delSeason::before,#cancel::before,summary.group::before,#save::before,.lens::before{content:""!important;position:absolute!important;inset:0!important;border:0!important;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--g-rim),var(--g-rim2) 30%,var(--g-edge) 50%,var(--g-rim2) 70%,var(--g-rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .pill{box-shadow:var(--g-shadow),inset 0 1px 0 var(--g-rim),inset 0 0 0 1px var(--g-edge)!important}
 #save{box-shadow:0 8px 24px oklch(0.53 0.19 255 / .35),inset 0 8px 16px -8px rgb(255 255 255 / .45)}
-#logout:active,#newSeason:active,#cancel:active,#save:active,.pill:active{scale:1.04}
-#logout,#newSeason,#cancel,#save,.pill{transition:scale .35s cubic-bezier(.3,1.6,.5,1)}
+#logout:active,#newSeason:active,#delSeason:active,#cancel:active,#save:active,.pill:active{scale:1.04}
+#logout,#newSeason,#delSeason,#cancel,#save,.pill{transition:scale .35s cubic-bezier(.3,1.6,.5,1)}
 nav{position:fixed!important;bottom:calc(14px + env(safe-area-inset-bottom));padding:5px;touch-action:none;-webkit-user-select:none;user-select:none}
 .lens{position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:calc(var(--r) - 5px);background:var(--g-lens);translate:calc(var(--i,0) * 100%) 0;transition:translate .5s cubic-bezier(.3,1.35,.45,1),scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
 nav.drag .lens{scale:1.14 1.22;background:rgb(255 255 255 / .12);box-shadow:0 10px 30px rgb(0 0 0 / .18);transition:scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
 nav button[aria-current=page]{background:none!important}
 nav button svg{transition:scale .35s cubic-bezier(.3,1.7,.5,1)}
 nav button[aria-current=page] svg{scale:1.1}
-@media (prefers-reduced-transparency:reduce){nav,.pill,#logout,#newSeason,#cancel,summary.group{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){nav,.pill,#logout,#newSeason,#delSeason,#cancel,summary.group{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <style>
-#delSeason{background:var(--card);color:var(--bad);box-shadow:inset 0 1px 0 var(--hi)}
 dialog{width:min(340px,calc(100% - 48px));border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);background:var(--card);color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),var(--shadow);text-align:center}
 dialog::backdrop{background:rgb(0 0 0 / .4)}
 dialog h3{margin:8px 0;font-size:19px}
@@ -255,7 +274,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 // Saison läuft von August bis Juli
 const seasonOf=iso=>{const y=+iso.slice(0,4),s=+iso.slice(5,7)>=8?y:y-1;return s+"-"+String(s+1).slice(2)};
 const label=s=>s.replace("-","/");
-const chf=n=>"Fr. "+(Number.isInteger(n)?n:n.toFixed(2));
+const chf=n=>(Number.isInteger(n)?n:n.toFixed(2))+" Fr.";
 let db=null,visits=[],passes={},editId=null,season=seasonOf(today()),delId=null,busy=false,loaded=false;
 
 function chips(box,type,name,items){for(const k in items){const l=el("label",null,"cell"),i=el("input");i.type=type;i.name=name;i.value=k;if(type==="radio")i.required=true;l.append(el("span",items[k].n),i);box.append(l)}}
@@ -281,9 +300,16 @@ function fill(date,area,who){$("date").value=date;document.querySelectorAll("[na
 function resetForm(){editId=null;fill(today(),null,Object.keys(PEOPLE));$("saveTxt").textContent="Speichern";$("cancel").hidden=true}
 function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").textContent="Änderung speichern";$("cancel").hidden=false;$("msg").textContent="";show("add")}
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
+const SUBS={day:"Tageskarte",year:"Jahreskarte",season:"Saisons"};
+function openSub(name){
+ document.querySelectorAll("[data-sub]").forEach(d=>d.hidden=d.dataset.sub!==name);
+ $("back").hidden=name==="root";$("title").textContent=SUBS[name]||"Einstellungen";scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openSub(b.dataset.go));
+$("back").onclick=()=>show("set");
 const TITLES={add:"Erfassen",pass:"Jahreskarte",stats:"Statistik",list:"Skitage",set:"Einstellungen"};
 let tab="add";
-function show(t){tab=t;document.querySelector("nav").style.setProperty("--i",Object.keys(TITLES).indexOf(t));if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
+function show(t){tab=t;openSub("root");document.querySelector("nav").style.setProperty("--i",Object.keys(TITLES).indexOf(t));if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
 show("add");
 
