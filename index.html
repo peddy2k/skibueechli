@@ -118,8 +118,6 @@ html,body{overscroll-behavior-y:contain}
 <div class="group" id="pct"><b id="pctNum">–</b><span class="mut" id="pctText"></span></div>
 <div id="stats"></div>
 <div class="group" id="total"></div>
-<h2>Preis der Jahreskarte pro Person eintragen. Verglichen wird mit den Tageskarten.</h2>
-<button type="button" class="big" id="logout">Abmelden</button>
 </div>
 <style>
 .hero{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:inset 0 1px 0 var(--hi);background:oklch(0.75 0.11 245);background:linear-gradient(in oklch 180deg,oklch(0.68 0.14 255),oklch(0.93 0.04 220))}
@@ -159,9 +157,21 @@ html,body{overscroll-behavior-y:contain}
 #list button.sure{background:var(--bad);color:var(--on)}
 #list button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<style>
+[data-view=set] details{margin-bottom:14px}
+[data-view=set] summary{list-style:none;cursor:pointer;font-weight:600}
+[data-view=set] summary::-webkit-details-marker{display:none}
+summary svg{width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+details[open] summary svg{transform:rotate(90deg)}
+#jk input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
+#newSeason{background:var(--card);color:var(--acc);box-shadow:inset 0 1px 0 var(--hi)}
+</style>
 <div data-view="set" hidden>
-<div id="rates"></div>
-<h2>Tageskartenpreise in Fr. für die oben gewählte Saison. Andere Saisons behalten ihre Preise.</h2>
+<h2 id="setSeason"></h2>
+<details><summary class="group cell">Tageskarte <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><div id="rates"></div></details>
+<details><summary class="group cell">Jahreskarte <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary><h2>Preis pro Person in Fr.</h2><div class="group" id="jk"></div></details>
+<button type="button" class="big" id="newSeason" disabled></button>
+<button type="button" class="big" id="logout">Abmelden</button>
 </div>
 <div data-view="list" hidden>
 <ul id="list" class="group"></ul>
@@ -220,15 +230,15 @@ function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").text
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
 const TITLES={add:"Erfassen",pass:"Jahreskarte",stats:"Statistik",list:"Skitage",set:"Einstellungen"};
 let tab="add";
-function show(t){tab=t;document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
+function show(t){tab=t;if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
 show("add");
 
 // Felder der Jahreskarte einmal aufbauen, danach nur aktualisieren
 const stat={};
 for(const k in PEOPLE){
- const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),i=el("i"),res=el("div"),l=el("label","Jahreskarte Fr.","mut"),inp=el("input");
- h.append(el("strong",PEOPLE[k].n),info);bar.append(i);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);d.append(h,bar,res,l);$("stats").append(d);
+ const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),i=el("i"),res=el("div"),l=el("label",null,"cell"),inp=el("input");l.append(el("span",PEOPLE[k].n));
+ h.append(el("strong",PEOPLE[k].n),info);bar.append(i);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
  stat[k]={info,i,res,inp};
  inp.onchange=async()=>{const s=season,data={...passes[s]};data[k]=inp.value===""?0:Math.max(0,+inp.value);
   try{await db.doc("passes/"+s).set(data)}catch(e){$("status").textContent="Preis konnte nicht gespeichert werden."}};
@@ -270,10 +280,23 @@ for(const a in AREAS){
    try{await db.doc("passes/"+s).set({...passes[s],rates})}catch(e){$("status").textContent="Preis konnte nicht gespeichert werden."}};
  }
 }
+// Neue Saison: Preise der letzten Saison als Vorlage
+const nextSeason=s=>{const y=+s.slice(0,4)+1;return y+"-"+String(y+1).slice(2)};
+var armed=false;
+$("newSeason").onclick=async()=>{
+ if(!armed){armed=true;render();return}
+ armed=false;
+ const latest=[seasonOf(today()),...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)].sort().pop(),nx=nextSeason(latest);
+ const from=passes[latest]||{};
+ try{await db.doc("passes/"+nx).set({mami:from.mami||0,daedi:from.daedi||0,nina:from.nina||0,rates:ratesFor(latest)});season=nx;render()}
+ catch(e){$("status").textContent="Saison konnte nicht erstellt werden.";render()}
+};
 function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
- const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date))])].sort().reverse();
+ const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
  $("season").replaceChildren(...seasons.map(s=>{const o=el("option",label(s));o.value=s;return o}));$("season").value=season;
+ $("setSeason").textContent="Saison "+label(season);
+ const nx=nextSeason(seasons[0]);$("newSeason").textContent=armed?`Saison ${label(nx)} wirklich erstellen?`:`Neue Saison ${label(nx)} erstellen`;
  const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
  let sumAll=0,passAll=0,allSet=true;winners=[];
  for(const k in PEOPLE){
@@ -287,7 +310,7 @@ function render(){
  }
  $("total").textContent=`Familie: Tageskarten ${chf(sumAll)}`+(allSet?` · Jahreskarten ${chf(passAll)} · ${sumAll>=passAll?"Gewinn "+chf(sumAll-passAll):"es fehlen "+chf(passAll-sumAll)}`:"");
  $("pctNum").textContent=allSet?Math.floor(sumAll/passAll*100)+" %":"–";
- $("pctText").textContent=allSet?"Familie herausgeschlagen":"Zuerst alle Jahreskartenpreise erfassen";
+ $("pctText").textContent=allSet?"Familie herausgeschlagen":"Jahreskartenpreise in den Einstellungen erfassen";
  pie(rows);celebrate();
  $("count").textContent=rows.length?`${rows.length} ${rows.length===1?"Skitag":"Skitage"} in dieser Saison`:"";
  $("list").replaceChildren(...rows.map(v=>{
@@ -304,23 +327,6 @@ function render(){
 
 function svgEl(parent,tag,attr,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attr)e.setAttribute(k,attr[k]);if(text!=null)e.textContent=text;parent.append(e);return e}
 let drawn="";
-// Drei Erwachsene und ein Kind fahren Schwünge vom Gipfel ins Tal
-function skiers(svg,count,max,base){
- const hills=count.map((c,i)=>({i,c,ht:c?55+105*c/max:22})).filter(m=>m.c||!max).sort((a,b)=>b.ht-a.ht);
- const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
- [["oklch(0.62 0.22 28)",1,7,0],["oklch(0.85 0.17 90)",1,8,2.6],["oklch(0.6 0.2 320)",1,7.5,5],["oklch(0.8 0.15 200)",.7,9.5,3.8]].forEach(([color,size,dur,start],n)=>{
-  const m=hills[n%hills.length],x=68+m.i*112,top=base-m.ht,side=n%2?-1:1;
-  let d=`M${x} ${top+6}`,px=x,py=top+6;
-  for(let j=1;j<=4;j++){const y=top+6+(m.ht-10)*j/4,nx=x+(j===4?0:side*(j%2?1:-1)*(8+j*9)*Math.min(1,m.ht/110));d+=` C${px+(nx-px)*.9} ${py} ${nx} ${py+(y-py)*.4} ${nx} ${y}`;px=nx;py=y}
-  svgEl(svg,"path",{d,fill:"none",stroke:"#fff","stroke-width":1.5,opacity:.45,"stroke-linecap":"round"});
-  const g=svgEl(svg,"g",{class:"skier"}),f=svgEl(g,"g",{transform:`scale(${size*1.55})`});
-  svgEl(f,"path",{d:"M-8 1 8 3",stroke:"#14212e","stroke-width":2,"stroke-linecap":"round"});
-  svgEl(f,"path",{d:"M-3 1 0-4 3 2M0-4 1-10M1-8-6-3M1-8 7-5",fill:"none",stroke:color,"stroke-width":2.6,"stroke-linecap":"round","stroke-linejoin":"round"});
-  svgEl(f,"circle",{cx:1.5,cy:-13.5,r:3,fill:color,stroke:"#fff","stroke-width":1});
-  if(still){g.setAttribute("transform",`translate(${x+side*14} ${base-12-n*3})`);return}
-  svgEl(g,"animateMotion",{path:d,dur:dur+"s",begin:`-${start}s`,repeatCount:"indefinite"});
- });
-}
 function pie(rows){
  const n=rows.length,keys=Object.keys(AREAS),count=keys.map(k=>rows.filter(v=>v.area===k).length),max=Math.max(...count);
  // Nur neu zeichnen, wenn sich etwas geändert hat, sonst startet die Animation erneut
@@ -341,7 +347,6 @@ function pie(rows){
   if(c&&c===max){const f=svgEl(peaks,"g",{class:"flag"});svgEl(f,"path",{d:`M${x} ${top+2}v-26`,stroke:"#fff","stroke-width":2.5,"stroke-linecap":"round"});svgEl(f,"path",{d:`M${x+1} ${top-24}l22 7-22 8Z`,fill:"oklch(0.65 0.21 28)"})}
  });
  svgEl(peaks,"path",{d:`M0 ${base-3}Q90 ${base-10} 180 ${base-2}T360 ${base-5}V250H0Z`,fill:"#fff"});
- skiers(peaks,count,max,base);
  keys.forEach((k,i)=>svgEl(peaks,"text",{x:68+i*112,y:236,fill:"oklch(0.3 0.06 260)","font-size":11.5},AREAS[k].n));
  // Ring
  svgEl(ring,"circle",{cx:90,cy:90,r:70,fill:"none",style:"stroke:var(--fill)","stroke-width":22});
@@ -396,7 +401,7 @@ async function start(){
  $("login").hidden=true;db=adapter;
  db.collection("visits").onSnapshot(q=>{loaded=true;fail("");$("save").disabled=busy;
   visits=q.docs.map(d=>({...d.data(),id:d.id})).filter(v=>AREAS[v.area]).map(v=>({...v,people:v.people.filter(k=>PEOPLE[k])}));render()});
- db.collection("passes").onSnapshot(q=>{passes={};q.docs.forEach(d=>passes[d.id]=d.data());for(const k in stat)stat[k].inp.disabled=false;for(const r of rateInputs)r.i.disabled=false;render()});
+ db.collection("passes").onSnapshot(q=>{passes={};q.docs.forEach(d=>passes[d.id]=d.data());for(const k in stat)stat[k].inp.disabled=false;for(const r of rateInputs)r.i.disabled=false;$("newSeason").disabled=false;render()});
  await refresh();
 }
 $("login").onsubmit=async e=>{
