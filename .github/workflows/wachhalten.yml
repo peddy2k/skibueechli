@@ -1,0 +1,25 @@
+name: Supabase wachhalten
+on:
+  schedule:
+    - cron: "23 5 * * *"   # täglich, Zeit in UTC
+  workflow_dispatch:        # Knopf "Run workflow"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  weckruf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Datenbank ansprechen
+        run: |
+          URL=$(grep -oP 'url\s*:\s*"\K[^"]+' config.js)
+          KEY=$(grep -oP 'key\s*:\s*"\K[^"]+' config.js)
+          curl --fail-with-body --silent --show-error -X POST "${URL%/}/rest/v1/rpc/weckruf" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung am Repository ab.
+      # Erneutes Aktivieren soll diesen Zähler zurücksetzen.
+      - name: Zeitplan aktiv halten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable wachhalten.yml --repo "$GITHUB_REPOSITORY"
