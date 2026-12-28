@@ -163,25 +163,24 @@ html,body{overscroll-behavior-y:contain}
 .flake{fill:#fff;opacity:.8;animation:snow 7s linear infinite}
 @keyframes grow{from{transform:scaleY(0)}}@keyframes pop{from{transform:scale(0)}}
 @keyframes snow{from{transform:translateY(-20px)}to{transform:translateY(260px)}}
-.ring{display:flex;flex-direction:column;align-items:center;padding-top:20px;margin-top:14px}
-#pie{width:210px;height:210px}
-#pie text{text-anchor:middle;fill:var(--ink)}
-.seg{animation:draw .9s ease-out both}
 @keyframes draw{from{stroke-dasharray:0 100}}
-#legend{list-style:none;margin:16px 0 0;padding:0;width:100%}
-#legend li{display:flex;align-items:center;min-height:48px;margin:0 16px;border-top:1px solid var(--line)}
-#legend b{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums}
 .dot{width:12px;height:12px;border-radius:50%;margin-right:12px;flex:none}
 #fav{text-align:center;font-weight:600;margin:14px 16px}
-@media (prefers-reduced-motion:reduce){.peak,.flag,.seg{animation:none!important}.flake{display:none}}
+@media (prefers-reduced-motion:reduce){.peak,.flag{animation:none!important}.flake{display:none}}
+#perPerson{padding:14px 18px;margin-top:14px}
+.pp{display:flex;align-items:center;gap:12px;margin-top:12px}.pp img{width:44px;height:44px;border-radius:50%;object-fit:cover}.pp>div{flex:1;min-width:0}
+.pp .top{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pp .track{height:8px;border-radius:9px;background:var(--fill);margin-top:6px;overflow:hidden}
+.pp .track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s cubic-bezier(.3,.8,.3,1)}
 </style>
 <div data-view="stats" hidden>
 <div class="hero"><svg id="peaks" viewBox="0 0 360 250" role="img" aria-label="Bergpanorama: Besuche pro Skigebiet"></svg></div>
 <p id="fav"></p>
-<div class="group ring"><svg id="pie" viewBox="0 0 180 180" role="img" aria-label="Ringdiagramm der Skigebiete"></svg><ul id="legend"></ul></div>
+<div class="group" id="perPerson"><strong>Skitage pro Person</strong></div>
 </div>
 <style>
-#list{list-style:none;margin:0;padding:0}
+#list ul{list-style:none;margin:0 0 14px;padding-top:0;padding-bottom:0}
+#list h2{margin-top:18px}#list h2:first-child{margin-top:0}
 #list li{justify-content:flex-start;padding-top:12px;padding-bottom:12px}
 #list li{padding-left:28px}
 #list .stripe{position:absolute;left:12px;top:12px;bottom:12px;width:5px;border-radius:9px}
@@ -230,7 +229,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 </div>
 <div data-view="list" hidden>
-<ul id="list" class="group"></ul>
+<div id="list"></div>
 <h2 id="count"></h2>
 </div>
 </main>
@@ -251,6 +250,7 @@ body{background:var(--bg)}
 body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:100vh;height:100lvh;background:radial-gradient(120% 55% at 0% 0%,oklch(0.75 0.11 245 / .4),transparent 70%),linear-gradient(oklch(0.72 0.12 245 / .35),transparent 30%)}
 /* Sorgt dafür, dass die weisse Uhrzeit lesbar bleibt (Höhe 0 ohne Statusleiste) */
 html::after{content:"";position:fixed;z-index:4;pointer-events:none;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) * 1.3);background:linear-gradient(oklch(0.5 0.13 252) 0,oklch(0.55 0.13 250 / .75) 55%,transparent)}
+html.scrolled::after{height:calc(env(safe-area-inset-top) + 14px);background:oklch(0.36 0.08 255 / .55);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:45vh;background:radial-gradient(90% 80% at 90% 100%,oklch(0.75 0.13 195 / .22),transparent 70%),radial-gradient(80% 70% at 0% 100%,oklch(0.7 0.14 295 / .18),transparent 70%)}
 nav,.pill,#logout,#newSeason,#delSeason,#cancel,summary.group{background:var(--g-fill)!important;-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow)!important;border:0!important;isolation:isolate}
 nav,.pill,#logout,#newSeason,#delSeason,#cancel,summary.group,#save{position:relative}
@@ -288,7 +288,7 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <button type="button" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>Statistik</button>
 <button type="button" data-tab="set"><svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Einstellungen</button>
 </nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
 const AREAS={holzegg:{n:"Holzegg",c:"var(--c1)",kid:31,ad:49},brunni:{n:"Brunni-Haggenegg",c:"var(--c2)",kid:28,ad:41},ybrig:{n:"Hoch-Ybrig",c:"var(--c3)",kid:35,ad:62}};
@@ -328,7 +328,7 @@ $("date").value=today();
 document.querySelectorAll("[name=who]").forEach(i=>i.checked=true);
 const checked=name=>[...document.querySelectorAll(`[name=${name}]:checked`)].map(i=>i.value);
 function fill(date,area,who){$("date").value=date;document.querySelectorAll("[name=area]").forEach(i=>i.checked=i.value===area);document.querySelectorAll("[name=who]").forEach(i=>i.checked=who.includes(i.value))}
-function resetForm(){editId=null;fill(today(),null,Object.keys(PEOPLE));$("saveTxt").textContent="Speichern";$("cancel").hidden=true}
+function resetForm(){$("msg").textContent="";editId=null;fill(today(),null,Object.keys(PEOPLE));$("saveTxt").textContent="Speichern";$("cancel").hidden=true}
 function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").textContent="Änderung speichern";$("cancel").hidden=false;$("msg").textContent="";show("add")}
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
 const SUBS={day:"Tageskarte",year:"Jahreskarte",season:"Saisons"};
@@ -343,6 +343,7 @@ let tab="add";
 function show(t){tab=t;openSub("root");document.querySelector("nav").style.setProperty("--i",Object.keys(TITLES).indexOf(t));if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
 show("add");
+addEventListener("scroll",()=>document.documentElement.classList.toggle("scrolled",scrollY>8),{passive:true});
 
 // Felder der Jahreskarte einmal aufbauen, danach nur aktualisieren
 const stat={};
@@ -440,6 +441,12 @@ function countPct(){if(heroPct===null||matchMedia("(prefers-reduced-motion:reduc
  cancelAnimationFrame(heroFrame);const to=heroPct,t0=performance.now();paintPct(0);
  const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1100));paintPct(Math.round(to*(1-(1-p)**3)));if(p<1)heroFrame=requestAnimationFrame(step)};heroFrame=requestAnimationFrame(step)}
 new IntersectionObserver(e=>{if(e.at(-1).isIntersecting)countPct()}).observe(document.getElementById("pct"));
+// Skitage pro Person, einmal aufgebaut und danach nur aktualisiert
+const pp={};
+for(const k in PEOPLE){
+ const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),n=el("b"),track=el("div",null,"track"),bar=el("i");
+ img.src=`avatar-${k}.jpg`;img.alt="";top.append(el("span",PEOPLE[k].n),n);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,bar};
+}
 function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
@@ -460,9 +467,11 @@ function render(){
  }
  heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
  $("pctText").textContent=allSet?"aller Kosten herausgeschlagen":"Jahreskartenpreise in den Einstellungen erfassen";
+ const days=k=>rows.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
+ for(const k in pp){pp[k].n.textContent=days(k);pp[k].bar.style.width=days(k)/most*100+"%"}
  pie(rows);celebrate();
  $("count").textContent=rows.length?`${rows.length} ${rows.length===1?"Skitag":"Skitage"} in dieser Saison`:"";
- $("list").replaceChildren(...rows.map(v=>{
+ const items=rows.map(v=>{
   const li=el("li",null,"cell"),stripe=el("span",null,"stripe"),info=el("div",null,"info"),acts=el("div",null,"acts");
   const total=v.people.reduce((s,k)=>s+cost(v,k),0);
   stripe.style.background=AREAS[v.area].c;
@@ -470,8 +479,11 @@ function render(){
   const sure=delId===v.id,e=iconBtn("Bearbeiten",PENCIL),d=sure?el("button","Löschen?","del sure"):iconBtn("Löschen",TRASH,"del");
   e.onclick=()=>startEdit(v);
   d.onclick=async()=>{if(delId!==v.id){delId=v.id;render();return}delId=null;try{await db.doc("visits/"+v.id).delete();if(editId===v.id)resetForm()}catch(x){$("status").textContent="Löschen fehlgeschlagen.";render()}};
-  acts.append(e,d);li.append(stripe,info,acts);return li}));
- if(!rows.length)$("list").append(el("li",loaded?"Noch keine Skitage in dieser Saison.":"Noch nicht geladen.","cell mut"));
+  acts.append(e,d);li.append(stripe,info,acts);return [v.date.slice(0,7),li]});
+ const months=[];let month="",ul;
+ for(const [m,li] of items){if(m!==month){month=m;ul=el("ul",null,"group");months.push(el("h2",new Date(m+"-15T12:00").toLocaleDateString("de-CH",{month:"long",year:"numeric"})),ul)}ul.append(li)}
+ if(!items.length){ul=el("ul",null,"group");ul.append(el("li",loaded?"Noch keine Skitage in dieser Saison.":"Noch nicht geladen.","cell mut"));months.push(ul)}
+ $("list").replaceChildren(...months);
 }
 
 function svgEl(parent,tag,attr,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attr)e.setAttribute(k,attr[k]);if(text!=null)e.textContent=text;parent.append(e);return e}
@@ -480,7 +492,7 @@ function pie(rows){
  const n=rows.length,keys=Object.keys(AREAS),count=keys.map(k=>rows.filter(v=>v.area===k).length),max=Math.max(...count);
  // Nur neu zeichnen, wenn sich etwas geändert hat, sonst startet die Animation erneut
  if(drawn===count.join())return;drawn=count.join();
- const peaks=$("peaks"),ring=$("pie");peaks.replaceChildren();ring.replaceChildren();$("legend").replaceChildren();
+ const peaks=$("peaks");peaks.replaceChildren();
  const defs=svgEl(peaks,"defs",{});
  keys.forEach((k,i)=>{const g=svgEl(defs,"linearGradient",{id:"g"+i,x1:0,y1:0,x2:0,y2:1}),c=AREAS[k].c;
   svgEl(g,"stop",{offset:0,style:`stop-color:${c}`});svgEl(g,"stop",{offset:1,style:`stop-color:color-mix(in oklch,${c},black 35%)`})});
@@ -497,26 +509,26 @@ function pie(rows){
  });
  svgEl(peaks,"path",{d:`M0 ${base-3}Q90 ${base-10} 180 ${base-2}T360 ${base-5}V250H0Z`,fill:"#fff"});
  keys.forEach((k,i)=>svgEl(peaks,"text",{x:68+i*112,y:236,fill:"oklch(0.3 0.06 260)","font-size":11.5},AREAS[k].n));
- // Ring
- svgEl(ring,"circle",{cx:90,cy:90,r:70,fill:"none",style:"stroke:var(--fill)","stroke-width":22});
- let start=0;const parts=count.filter(c=>c).length;
- keys.forEach((k,i)=>{const share=n?count[i]/n*100:0;
-  if(share){const len=parts>1?Math.max(share-6,.1):100;
-   svgEl(ring,"circle",{class:"seg",cx:90,cy:90,r:70,fill:"none",style:`stroke:${AREAS[k].c}`,"stroke-width":22,"stroke-linecap":parts>1?"round":"butt",pathLength:100,"stroke-dasharray":`${len} ${100-len}`,"stroke-dashoffset":-(start+(parts>1?3:0)),transform:"rotate(-90 90 90)"});start+=share}
-  const li=$("legend").appendChild(el("li")),dot=el("span",null,"dot");dot.style.background=AREAS[k].c;
-  li.append(dot,AREAS[k].n,el("b",`${count[i]} · ${Math.round(share)} %`));
- });
- svgEl(ring,"text",{x:90,y:92,"font-size":40,"font-weight":700},n);
- svgEl(ring,"text",{x:90,y:112,"font-size":13,style:"fill:var(--mut)"},n===1?"Skitag":"Skitage");
  const best=keys.filter((k,i)=>max&&count[i]===max).map(k=>AREAS[k].n);
  $("fav").textContent=!n?"Noch keine Gipfel erobert.":best.length>1?"Gleichstand: "+best.join(" und "):"Euer Favorit: "+best[0];
 }
 
+let dupOk="";
+$("form").addEventListener("change",()=>{if(!dupOk)return;dupOk="";$("msg").textContent="";$("saveTxt").textContent=editId?"Änderung speichern":"Speichern"});
 $("season").onchange=e=>{season=e.target.value;delId=null;render()};
 $("form").onsubmit=async e=>{
  e.preventDefault();if(!db||busy)return;
  const data={date:$("date").value,area:checked("area")[0],people:checked("who")};
  if(!data.people.length){$("msg").textContent="Bitte mindestens eine Person wählen.";return}
+ // Beim Bearbeiten nur warnen, wenn Datum oder Person neu dazukommt
+ const old=visits.find(v=>v.id===editId),fresh=data.people.filter(k=>!(old?.date===data.date&&old.people.includes(k)));
+ const clash=visits.filter(v=>v.date===data.date&&v.id!==editId&&v.people.some(k=>fresh.includes(k)));
+ const sig=JSON.stringify(data);
+ if(clash.length&&dupOk!==sig){
+  dupOk=sig;const who=fresh.filter(k=>clash.some(v=>v.people.includes(k))).map(k=>PEOPLE[k].n);
+  $("msg").textContent=`${who.join(", ")} ${who.length>1?"sind":"ist"} an diesem Tag schon erfasst (${[...new Set(clash.map(v=>AREAS[v.area].n))].join(", ")}).`;
+  $("saveTxt").textContent="Trotzdem speichern";return}
+ dupOk="";
  busy=true;$("save").disabled=true;$("msg").textContent="Speichere …";
  try{
   const s=seasonOf(data.date);
@@ -532,25 +544,65 @@ render();
 const listeners={};
 let sb=null;
 const fail=t=>{$("status").textContent=t};
-async function refresh(){
- for(const table in listeners){
-  const {data,error}=await sb.from(table).select("*");
-  if(error){fail("Daten konnten nicht geladen werden. Internet prüfen.");return}
-  listeners[table]({docs:data.map(r=>({id:r.id??r.season,data:()=>r}))});
+// Ohne Empfang: letzter Stand und noch nicht gesendete Änderungen bleiben auf dem Gerät
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const store=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let cache=load("sk-data"),queue=load("sk-queue")||[],chain=Promise.resolve();
+const key=t=>t==="passes"?"season":"id";
+const limit=(p,ms=8000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("Zeit abgelaufen")),ms))]);
+function emit(){
+ if(!cache)return;
+ for(const t in listeners){
+  let rows=cache[t]||[];
+  for(const op of queue)if(op.t===t){rows=rows.filter(r=>r[key(t)]!==op.id);if(op.row)rows=rows.concat(op.row)}
+  listeners[t]({docs:rows.map(r=>({id:r[key(t)],data:()=>r}))});
  }
+ const n=queue.length;fail(n?`${n} ${n===1?"Änderung wartet":"Änderungen warten"} auf Empfang und ${n===1?"wird":"werden"} automatisch gesendet.`:"");
 }
-const done=async q=>{const {data,error}=await q.select();if(error||!data.length)throw error||new Error("nichts geändert");await refresh()};
+// Sendet der Reihe nach. Ergebnis: vom Server abgelehnte Änderungen
+function flush(){
+ return chain=chain.catch(()=>{}).then(async()=>{
+  const refused=[];
+  for(const op of [...queue]){
+   let res;
+   try{res=await limit((op.row?sb.from(op.t).upsert(op.row):sb.from(op.t).delete().eq(key(op.t),op.id)).select())}catch(e){break}
+   if(res.error&&(!res.status||res.status>=500))break;
+   if(res.error||(op.row&&!res.data.length)){refused.push(op);continue}
+   queue=queue.filter(o=>o.n!==op.n);store("sk-queue",queue);
+   if(cache){cache[op.t]=cache[op.t].filter(r=>r[key(op.t)]!==op.id);if(op.row)cache[op.t].push(op.row);store("sk-data",cache)}
+  }
+  return refused;
+ });
+}
+async function change(t,id,row){
+ const op={n:Date.now()+Math.random(),t,id,row};
+ queue.push(op);store("sk-queue",queue);
+ const refused=await flush();
+ if(refused.some(o=>o.n===op.n)){queue=queue.filter(o=>o.n!==op.n);store("sk-queue",queue);emit();throw new Error("abgelehnt")}
+ emit();
+}
+async function refresh(){
+ await flush();
+ try{
+  const next={};
+  for(const t in listeners){const {data,error}=await limit(sb.from(t).select("*"));if(error)throw error;next[t]=data}
+  cache=next;store("sk-data",cache);emit();
+ }catch(e){if(cache)emit();else fail("Daten konnten nicht geladen werden. Internet prüfen.")}
+}
+const passRow=(season,d)=>({season,mami:d.mami||0,daedi:d.daedi||0,nina:d.nina||0,rates:d.rates||null});
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const adapter={
- collection:t=>({add:d=>done(sb.from(t).insert(d)),onSnapshot:f=>{listeners[t]=f}}),
+ collection:t=>({add:d=>{const id=uuid();return change(t,id,{...d,id})},onSnapshot:f=>{listeners[t]=f}}),
  doc:path=>{const [t,id]=path.split("/");return{
-  set:d=>done(t==="passes"?sb.from(t).upsert({season:id,mami:d.mami||0,daedi:d.daedi||0,nina:d.nina||0,rates:d.rates||null}):sb.from(t).update(d).eq("id",id)),
-  delete:()=>done(sb.from(t).delete().eq(t==="passes"?"season":"id",id))}}
+  set:d=>change(t,id,t==="passes"?passRow(id,d):{...d,id}),
+  delete:()=>change(t,id,null)}}
 };
 async function start(){
  $("login").hidden=true;db=adapter;
- db.collection("visits").onSnapshot(q=>{loaded=true;fail("");$("save").disabled=busy;
+ db.collection("visits").onSnapshot(q=>{loaded=true;$("save").disabled=busy;
   visits=q.docs.map(d=>({...d.data(),id:d.id})).filter(v=>AREAS[v.area]).map(v=>({...v,people:v.people.filter(k=>PEOPLE[k])}));render()});
  db.collection("passes").onSnapshot(q=>{passes={};q.docs.forEach(d=>passes[d.id]=d.data());for(const k in stat)stat[k].inp.disabled=false;for(const r of rateInputs)r.i.disabled=false;$("newSeason").disabled=false;$("delSeason").disabled=false;render()});
+ emit();
  await refresh();
 }
 $("login").onsubmit=async e=>{
@@ -558,15 +610,23 @@ $("login").onsubmit=async e=>{
  const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("pw").value});
  if(error)$("loginMsg").textContent="Anmeldung fehlgeschlagen.";else{$("pw").value="";start()}
 };
-$("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("logout").onclick=async()=>{
+ if(queue.length&&!confirm("Es gibt noch nicht gesendete Änderungen. Sie gehen beim Abmelden verloren. Trotzdem abmelden?"))return;
+ localStorage.removeItem("sk-data");localStorage.removeItem("sk-queue");
+ await sb.auth.signOut({scope:"local"});location.reload()};
+addEventListener("online",()=>{if(db)refresh()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&db)refresh()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 (async()=>{
  if(!window.supabase||!window.CONFIG){fail("App konnte nicht laden. Internet prüfen.");return}
  if(CONFIG.url.includes("DEIN-PROJEKT")){fail("Bitte zuerst config.js ausfüllen.");return}
  sb=window.supabase.createClient(CONFIG.url,CONFIG.key);
- const {data}=await sb.auth.getSession();
- if(data.session)start();else{fail("");$("login").hidden=false}
+ // Mit gespeichertem Stand sofort starten, auch ohne Empfang
+ if(cache)start();
+ let session=null,offline=false;
+ try{const r=await limit(sb.auth.getSession(),cache?15000:8000);session=r.data.session;offline=!!r.error}catch(e){offline=true}
+ if(session){if(!db)start()}
+ else if(!offline||!cache){fail("");$("login").hidden=false}
 })();
 
 // Ziehen zum Aktualisieren
