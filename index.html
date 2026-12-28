@@ -137,6 +137,8 @@ html,body{overscroll-behavior-y:contain}
 @media (prefers-reduced-motion:reduce){[data-view=pass] .bar i{animation:none!important}}
 #pct{padding:20px 16px;margin-bottom:14px;text-align:center}
 #pct b{display:block;font-size:56px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#pct{position:relative;overflow:hidden;isolation:isolate}
+.hill{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.hill-bg{fill:var(--fill)}#hillFill{fill:var(--acc);opacity:.55}#pct.full #hillFill{fill:var(--good)}
 #stats .ph{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px}
 #stats .ph>div{flex:1;min-width:0;text-align:left}#stats .ph strong,#stats .ph .mut{display:block}#stats .ph .mut{white-space:pre-line}
 #stats .av{width:52px;height:52px;border-radius:16px;object-fit:cover;flex:none}
@@ -148,7 +150,7 @@ html,body{overscroll-behavior-y:contain}
 #total{padding:16px;font-weight:600}
 </style>
 <div data-view="pass" hidden>
-<div class="group" id="pct"><b id="pctNum">–</b><span class="mut" id="pctText"></span></div>
+<div class="group" id="pct"><svg class="hill" viewBox="0 0 358 124" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="hillClip"><path d="M0 124 60 70 95 92 180 14 245 78 285 55 358 124Z"/></clipPath></defs><g clip-path="url(#hillClip)"><rect class="hill-bg" width="358" height="124"/><rect id="hillFill" y="124" width="358" height="124"/></g></svg><b id="pctNum">–</b><span class="mut" id="pctText"></span></div>
 <div id="stats"></div>
 </div>
 <style>
@@ -430,6 +432,14 @@ $("delYes").onclick=async()=>{
 };
 // Wer dabei war, als kleine runde Bilder
 function crew(people,total){const d=el("div",null,"crew mut");for(const k of people){const i=el("img");i.src=`avatar-${k}.jpg`;i.alt=i.title=PEOPLE[k].n;d.append(i)}d.append(el("span",chf(total)));return d}
+// Prozentanzeige: Zahl zählt hoch, Berg füllt sich
+let heroPct=null,heroFrame=0;
+function showPct(v){cancelAnimationFrame(heroFrame);paintPct(v)}
+function paintPct(v){const n=v===null?0:Math.min(v,100);$("pctNum").textContent=v===null?"–":v+" %";$("hillFill").setAttribute("y",124-110*n/100-(n>=100?14:0));$("pct").classList.toggle("full",n>=100)}
+function countPct(){if(heroPct===null||matchMedia("(prefers-reduced-motion:reduce)").matches)return showPct(heroPct);
+ cancelAnimationFrame(heroFrame);const to=heroPct,t0=performance.now();paintPct(0);
+ const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1100));paintPct(Math.round(to*(1-(1-p)**3)));if(p<1)heroFrame=requestAnimationFrame(step)};heroFrame=requestAnimationFrame(step)}
+new IntersectionObserver(e=>{if(e.at(-1).isIntersecting)countPct()}).observe(document.getElementById("pct"));
 function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
@@ -448,7 +458,7 @@ function render(){
   x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)}${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
- $("pctNum").textContent=allSet?Math.floor(sumAll/passAll*100)+" %":"–";
+ heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
  $("pctText").textContent=allSet?"aller Kosten herausgeschlagen":"Jahreskartenpreise in den Einstellungen erfassen";
  pie(rows);celebrate();
  $("count").textContent=rows.length?`${rows.length} ${rows.length===1?"Skitag":"Skitage"} in dieser Saison`:"";
