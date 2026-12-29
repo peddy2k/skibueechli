@@ -147,7 +147,8 @@ html,body{overscroll-behavior-y:contain}
 #stats .bad{color:var(--warn)}
 #stats .group.won{background:color-mix(in oklab,var(--good),var(--card) 80%);box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--good),transparent 45%)}
 #stats .group{position:relative}
-.won-tag{position:absolute;right:14px;top:14px;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--good);color:var(--on)}.won-tag[hidden]{display:none}
+#stats .total{position:absolute;top:14px;right:14px;padding:3px 10px;border-radius:20px;font-size:13px;line-height:1.35;font-weight:700;white-space:nowrap;background:var(--fill);color:var(--ink)}
+.won-tag{position:absolute;right:96px;top:14px;line-height:1.35;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--good);color:var(--on)}.won-tag[hidden]{display:none}
 .confetti{position:fixed;top:-12px;width:8px;height:12px;z-index:20;pointer-events:none}
 #total{padding:16px;font-weight:600}
 </style>
@@ -403,9 +404,9 @@ $("only").onclick=()=>{only=null;render()};
 const stat={};
 for(const k in PEOPLE){
  const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),i=el("i"),res=el("div"),l=el("label",null,"cell"),inp=el("input");l.append(el("span",PEOPLE[k].n));
- const av=el("img",null,"av"),who=el("div"),tag=el("span","★ Geschafft","won-tag");av.src=`avatar-${k}.jpg`;av.alt="";tag.hidden=true;
- who.append(el("strong",PEOPLE[k].n),info);h.append(av,who,tag);bar.append(i);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
- stat[k]={info,i,res,inp,card:d,tag};
+ const av=el("img",null,"av"),who=el("div"),tag=el("span","★ Geschafft","won-tag"),total=el("span",null,"total");av.src=`avatar-${k}.jpg`;av.alt="";tag.hidden=true;
+ who.append(el("strong",PEOPLE[k].n),info);h.append(av,who,tag);d.append(total);bar.append(i);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
+ stat[k]={info,i,res,inp,card:d,tag,total};
  d.tabIndex=0;d.setAttribute("role","button");
  d.onclick=()=>{only=k;delId=null;render();show("list")};
  d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.onclick()}};
@@ -517,7 +518,7 @@ function render(){
  for(const k in PEOPLE){
   const mine=rows.filter(v=>v.people.includes(k)),sum=mine.reduce((s,v)=>s+cost(v,k),0),price=+(passes[season]?.[k])||0,x=stat[k];
   sumAll+=sum;passAll+=price;if(price&&sum>=price)winners.push(k);if(!price)allSet=false;
-  x.info.textContent=`${mine.length} ${mine.length===1?"Skitag":"Skitage"}\nWert der Tageskarten: ${chf(sum)}`;
+  x.info.textContent=`${mine.length} ${mine.length===1?"Skitag":"Skitage"}`;x.total.textContent=chf(sum);
   const won=price>0&&sum>=price;x.card.classList.toggle("won",won);x.tag.hidden=!won;
   x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
   x.res.className=!price?"mut":sum>=price?"good":"bad";
@@ -525,7 +526,7 @@ function render(){
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
  heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
- $("pctText").textContent=allSet?"aller Kosten herausgeschlagen":"Jahreskartenpreise in den Einstellungen erfassen";
+ $("pctText").textContent=allSet?"der Jahreskarten herausgefahren":"Jahreskartenpreise in den Einstellungen erfassen";
  const days=k=>rows.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
  for(const k in pp){pp[k].n.textContent=days(k);pp[k].bar.style.width=days(k)/most*100+"%"}
  pie(rows);celebrate();
@@ -659,7 +660,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 29.12.2026 21:59 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 29.12.2026 22:10 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
