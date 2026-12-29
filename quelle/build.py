@@ -20,7 +20,7 @@ rep('<main>','''<style>
 #login input{width:100%;background:var(--card);border:0;border-radius:99px;padding:14px 18px}
 #logout{color:var(--bad)}
 #exportMsg{text-align:center}
-#about{text-align:center;font-size:13px;margin-bottom:12px}
+#about{text-align:center;font-size:13px}
 </style>
 <form id="login" hidden>
 <img src="icon-192.png" alt=""><h1>Skibüechli</h1>
@@ -31,7 +31,7 @@ rep('<main>','''<style>
 </form>
 <main>''')
 rep('<!--export-row-->','<button type="button" class="cell row-nav" id="export"><span class="badge" style="background:oklch(0.55 0.17 300)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span><span class="grow">Export</span></button>')
-rep('<!--logout-->','<div class="mut" id="exportMsg" role="status"></div><div class="mut" id="about"></div><button type="button" class="big" id="logout">Abmelden</button>')
+rep('<!--logout-->','<div class="mut" id="exportMsg" role="status"></div><div class="mut" id="about"></div><div class="mut credit">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div><button type="button" class="big" id="logout">Abmelden</button>')
 rep('<script>\nconst AREAS','<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" crossorigin="anonymous"></script>\n<script src="config.js"></script>\n<script>\nconst AREAS')
 a=h.index("window.claude?.hot?.snapshot"); z=h.rindex("</script>")
 h=h[:a]+'''// Datenbank: Supabase
