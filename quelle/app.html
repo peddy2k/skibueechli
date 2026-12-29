@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skibüechli</title>
+<meta name="claude:search" content="Skitage-Zähler für eine Familie im Stil einer iPhone-App mit Tabs unten: Skitage erfassen und bearbeiten, pro Person Jahreskarte mit Tageskarten vergleichen und die besuchten Skigebiete als Kuchendiagramm sehen.">
+<style>
+/* ---- Grundlagen ---- */
+:root{--bg:oklch(0.965 0.004 285);--card:oklch(1 0 0);--float:oklch(1 0 0 / .78);--ink:oklch(0.2 0.01 285);--mut:oklch(0.5 0.01 285);--line:rgb(0 0 0 / .1);--fill:rgb(0 0 0 / .06);
+--acc:oklch(0.53 0.19 255);--acc2:oklch(0.53 0.12 205);--on:oklch(1 0 0);--good:oklch(0.53 0.13 150);--good2:oklch(0.53 0.1 185);--bad:oklch(0.53 0.2 27);--warn:oklch(0.55 0.14 55);
+--c1:oklch(0.65 0.17 255);--c2:oklch(0.65 0.18 45);--c3:oklch(0.65 0.13 165);--hi:rgb(255 255 255 / .8);--shadow:0 8px 30px rgb(0 0 0 / .14);--radius:26px;--pad:16px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:oklch(0.17 0.008 270);--card:oklch(0.23 0.01 270);--float:oklch(0.31 0.012 270 / .82);--ink:oklch(0.96 0.004 270);--mut:oklch(0.72 0.01 270);--line:rgb(255 255 255 / .1);--fill:rgb(255 255 255 / .08);
+--acc:oklch(0.75 0.13 255);--acc2:oklch(0.75 0.11 205);--on:oklch(0.17 0.008 270);--good:oklch(0.75 0.16 150);--good2:oklch(0.75 0.11 185);--bad:oklch(0.75 0.14 27);--warn:oklch(0.78 0.15 65);
+--c1:oklch(0.7 0.15 255);--c2:oklch(0.7 0.17 45);--c3:oklch(0.7 0.13 165);--hi:rgb(255 255 255 / .06);--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+input,select,button{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.mut{color:var(--mut);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ---- Startbild ---- */
+#splash{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:30;display:grid;place-content:center;justify-items:center;gap:20px;background:oklch(0.27 0.09 258);pointer-events:none;animation:splash-out .35s ease-in 1.8s forwards}
+#splash img{width:144px;height:144px;border-radius:32px;box-shadow:0 16px 48px rgb(0 0 0 / .35);animation:splash-in .5s cubic-bezier(.3,1.5,.5,1) both}
+#splash b{color:#fff;font-size:30px;letter-spacing:-.02em;animation:splash-in .5s .1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes splash-in{from{opacity:0;scale:.8}}
+@keyframes splash-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash b{animation:none}}
+/* ---- Erfassen ---- */
+main{max-width:600px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:16px}
+h1{font-size:34px;letter-spacing:-.02em;margin:0}
+.pill{border:0;border-radius:99px;padding:8px 12px;min-height:44px;color:var(--acc);font-weight:600}
+h2{font-size:13px;font-weight:600;color:var(--mut);margin:22px 16px 8px}
+.group{background:var(--card);box-shadow:inset 0 1px 0 var(--hi);border-radius:var(--radius);overflow:hidden;border:0;padding:0;margin:0;min-width:0}
+.cell{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 16px;position:relative}
+.cell~.cell::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:1px solid var(--line)}
+#status{color:var(--bad);margin:0 16px 8px}#status:empty{display:none}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+input[type=date]{background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:6px 12px;min-width:0}
+label.cell{cursor:pointer}
+.big{display:block;width:100%;min-height:52px;border-radius:99px;margin-top:14px;font-weight:600}
+#save{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;background:var(--acc);color:var(--on);box-shadow:0 8px 24px oklch(0.53 0.19 255 / .35),inset 0 8px 16px -8px rgb(255 255 255 / .45)}
+#cancel{color:var(--acc)}
+#msg{text-align:center;margin-top:10px}
+#areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
+#areas .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:112px;padding:22px 4px 12px;border-radius:var(--radius);background:var(--card);box-shadow:inset 0 1px 0 var(--hi);text-align:center;font-size:13px;font-weight:600;cursor:pointer;isolation:isolate;transition:color .3s}
+#areas .tile input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;display:grid;place-content:center;flex:none}
+.tile svg{width:34px;height:34px;fill:none;stroke:var(--c);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(in oklch 165deg,var(--c),color-mix(in oklch,var(--c),black 28%));opacity:0;scale:.88;transition:opacity .3s ease,scale .45s cubic-bezier(.3,1.4,.5,1)}
+.tile:has(:checked){color:#fff}
+.tile:has(:checked)::before{opacity:1;scale:1}
+.tile svg{transition:translate .45s cubic-bezier(.3,1.8,.5,1),scale .45s cubic-bezier(.3,1.8,.5,1),stroke .3s}
+.tile:has(:checked) svg{translate:0 -4px;scale:1.15;stroke:#fff}
+.tile:active{scale:.96}
+.tile:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+#people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.face{position:relative;display:block;aspect-ratio:1;border-radius:var(--radius);cursor:pointer}
+.face img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;filter:grayscale(1);opacity:.45;transition:filter .45s,opacity .45s}
+.face input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.face:has(:checked) img{filter:none;opacity:1}
+.face:has(:checked){outline:3px solid var(--acc);outline-offset:-3px}
+.face:has(:checked)::after{content:"";position:absolute;inset:0;border:3px solid var(--acc);border-radius:inherit;pointer-events:none}
+.face:has(:focus-visible){box-shadow:0 0 0 6px var(--fill)}
+.face.go{animation:bounce .45s ease-out}
+@keyframes bounce{30%{scale:.9}65%{scale:1.05}}
+.tick{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--acc);display:grid;place-content:center;scale:0;pointer-events:none;transition:scale .35s cubic-bezier(.3,1.7,.5,1)}
+.tick svg{width:16px;height:16px;fill:none;stroke:var(--on);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tick path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s}
+.face:has(:checked) .tick{scale:1}
+.face:has(:checked) .tick path{stroke-dashoffset:0;transition-delay:.15s}
+@media (prefers-reduced-motion:reduce){.tile::before,.tile svg,.tick,.tick path{transition:none}.face.go{animation:none}}
+.rates input,#jk input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
+.rates input{width:110px}
+.swap{display:grid}.swap svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,filter .2s,transform .2s}
+.swap svg:last-child,.done .swap svg:first-child{opacity:0;filter:blur(4px);transform:scale(.8)}
+.done .swap svg:last-child{opacity:1;filter:none;transform:none}
+@media (prefers-reduced-motion:reduce){.swap svg{filter:none!important;transform:none!important;transition:opacity .2s!important}}
+/* ---- Bilanz ---- */
+.p{padding:14px 16px;margin-bottom:14px}
+.p label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.p input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
+.ph{display:flex;flex-direction:column;gap:2px}
+.bar{height:8px;background:var(--fill);border-radius:5px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--acc);background:linear-gradient(in oklch 90deg,var(--acc),var(--acc2))}.bar i.ok{background:var(--good);background:linear-gradient(in oklch 90deg,var(--good),var(--good2))}
+.good{color:var(--good);font-weight:600}.good::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}.bad{color:var(--bad)}
+[data-view=pass] .bar i{animation:load 1s .15s cubic-bezier(.3,.8,.3,1) backwards;transition:width .6s}
+@keyframes load{from{width:0}}
+@media (prefers-reduced-motion:reduce){[data-view=pass] .bar i{animation:none!important}}
+#pct{position:relative;overflow:hidden;isolation:isolate;padding:20px 16px;margin-bottom:14px;text-align:center}
+#pct b{display:block;font-size:56px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hill{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.hill-bg{fill:var(--fill)}#hillFill{fill:var(--acc);opacity:.55}#pct.full #hillFill{fill:var(--good)}
+#stats .ph{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px}
+#stats .ph>div{flex:1;min-width:0;text-align:left}#stats .ph strong,#stats .ph .mut{display:block}#stats .ph .mut{white-space:pre-line}
+#stats .av{width:52px;height:52px;border-radius:16px;object-fit:cover;flex:none}
+#stats .bad{color:var(--warn)}
+#stats .group.won{background:color-mix(in oklab,var(--good),var(--card) 80%);box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--good),transparent 45%)}
+#stats .total{position:absolute;top:14px;right:14px;padding:3px 10px;border-radius:20px;font-size:13px;line-height:1.35;font-weight:700;white-space:nowrap;background:var(--fill);color:var(--ink)}
+.won-tag{position:absolute;right:96px;top:14px;line-height:1.35;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--good);color:var(--on)}.won-tag[hidden]{display:none}
+.confetti{position:fixed;top:-12px;width:8px;height:12px;z-index:20;pointer-events:none}
+/* ---- Statistik ---- */
+.hero{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:inset 0 1px 0 rgb(255 255 255 / .12);background:oklch(0.19 0.07 275);background:linear-gradient(in oklch 180deg,oklch(0.17 0.07 275),oklch(0.29 0.1 290) 55%,oklch(0.48 0.12 20))}
+#peaks{display:block;width:100%;height:auto}
+#peaks text{text-anchor:middle;font-weight:700}
+.peak{transform-box:fill-box;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,1.3,.4,1) both}
+.flag{animation:pop .4s .65s both;transform-box:fill-box;transform-origin:bottom left}
+.flake{fill:#fff;opacity:.8;animation:snow 7s linear infinite}
+@keyframes grow{from{transform:scaleY(0)}}@keyframes pop{from{transform:scale(0)}}
+@keyframes snow{from{transform:translateY(-20px)}to{transform:translateY(260px)}}
+#fav{text-align:center;font-weight:600;margin:14px 16px}
+@media (prefers-reduced-motion:reduce){.peak,.flag{animation:none!important}.flake{display:none}}
+#perPerson{padding:14px 18px;margin-top:14px}
+.pp{display:flex;align-items:center;gap:12px;margin-top:12px}.pp img{width:44px;height:44px;border-radius:50%;object-fit:cover}.pp>div{flex:1;min-width:0}
+.pp .top{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pp .track{height:8px;border-radius:9px;background:var(--fill);margin-top:6px;overflow:hidden}
+.pp .track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s cubic-bezier(.3,.8,.3,1)}
+/* ---- Skitage ---- */
+#list ul{list-style:none;margin:0 0 14px;padding-top:0;padding-bottom:0}
+#list h2{margin-top:18px}#list h2:first-child{margin-top:0}
+#list li{display:block;padding:0}
+#list .swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#list .swipe::-webkit-scrollbar{display:none}
+#list .main{position:relative;flex:0 0 100%;padding:12px 16px 12px 28px;scroll-snap-align:start}
+#list .stripe{position:absolute;left:12px;top:12px;bottom:12px;width:5px;border-radius:9px}
+.crew{display:flex;align-items:center;gap:4px;margin-top:6px}.crew img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+#list .sum{position:absolute;top:12px;right:14px;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;background:color-mix(in oklch,var(--area) 16%,transparent);color:color-mix(in oklab,var(--area),var(--ink) 35%)}
+#list .info strong{display:block;padding-right:84px}
+#list .info{flex:1;min-width:0}
+#list .acts{display:flex;align-items:center;gap:6px;flex:none;padding-right:12px;scroll-snap-align:end}
+#list button{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 10px;border-radius:calc(var(--radius) - var(--pad));background:var(--fill);color:var(--acc);font-size:15px;font-weight:600}
+#list button.del{color:var(--bad)}
+#list button.sure{background:var(--bad);color:var(--on)}
+#list button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+/* ---- Einstellungen ---- */
+[data-sub=root]:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.row-nav{width:100%;text-align:left;justify-content:flex-start;min-height:60px}
+.row-nav~.row-nav::before{left:62px}
+.seg-ctl{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;background:var(--card);margin-bottom:8px}
+.seg-ctl button{min-height:40px;border-radius:99px;font-weight:600;color:var(--mut)}.seg-ctl button[aria-pressed=true]{background:var(--fill);color:var(--ink)}
+#only{margin:0 0 12px;padding:8px 16px;border-radius:99px;background:var(--acc);color:var(--on);font-weight:600}#only[hidden]{display:none}
+#stats .group{position:relative;cursor:pointer;transition:scale .2s}#stats .group:active{scale:.98}#stats .group::after{content:"›";position:absolute;right:18px;bottom:12px;font-size:24px;line-height:1;color:var(--mut)}
+.grow{flex:1}
+.badge{width:32px;height:32px;border-radius:calc(var(--radius) - var(--pad));display:grid;place-content:center;color:#fff;flex:none}
+.badge svg,.chev svg,#back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;display:block}
+.chev{color:var(--mut)}
+#back{display:flex;align-items:center;gap:2px;min-height:44px;margin-bottom:4px;color:var(--acc);font-weight:600}
+#newSeason{color:var(--acc);margin-top:0}
+#delSeason{color:var(--bad)}
+.foot{margin-top:auto;padding-top:24px}
+.ghost{position:fixed!important;margin:0!important;pointer-events:none}
+.ghost *{animation:none!important;transition:none!important}
+/* ---- Liquid Glass ---- */
+/* Liquid Glass: Materialwerte angelehnt an zakisheriff/Liquid-Glass (MIT) */
+:root{--g-fill:rgb(255 255 255 / .46);--g-edge:rgb(0 0 0 / .08);--g-rim:rgb(255 255 255 / .95);--g-rim2:rgb(255 255 255 / .15);--g-lens:rgb(0 0 0 / .08);--g-shadow:0 8px 28px rgb(0 0 0 / .12),0 1px 3px rgb(0 0 0 / .08)}
+@media (prefers-color-scheme:dark){:root{--g-fill:rgb(112 118 134 / .24);--g-edge:rgb(255 255 255 / .1);--g-rim:rgb(255 255 255 / .42);--g-rim2:rgb(255 255 255 / .04);--g-lens:rgb(255 255 255 / .12);--g-shadow:0 6px 22px rgb(0 0 0 / .4)}}
+/* iOS-Home-Bildschirm mit durchscheinender Statusleiste: Seite ist sonst unten um deren Höhe zu kurz */
+@media (display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top))}}
+/* Verlauf bis ganz nach oben, hinter Statusleiste und Dynamic Island */
+body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:100vh;height:100lvh;background:radial-gradient(120% 55% at 0% 0%,oklch(0.75 0.11 245 / .4),transparent 70%),linear-gradient(oklch(0.72 0.12 245 / .35),transparent 30%)}
+/* Sorgt dafür, dass die weisse Uhrzeit lesbar bleibt (Höhe 0 ohne Statusleiste) */
+html::after{content:"";position:fixed;z-index:4;pointer-events:none;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) * 1.3);background:linear-gradient(oklch(0.5 0.13 252) 0,oklch(0.55 0.13 250 / .75) 55%,transparent)}
+html.scrolled::after{height:calc(env(safe-area-inset-top) + 14px);background:oklch(0.36 0.08 255 / .55);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:45vh;background:radial-gradient(90% 80% at 90% 100%,oklch(0.75 0.13 195 / .22),transparent 70%),radial-gradient(80% 70% at 0% 100%,oklch(0.7 0.14 295 / .18),transparent 70%)}
+nav,.pill,#logout,#newSeason,#delSeason,#cancel{background:var(--g-fill);-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow);border:0;isolation:isolate}
+nav,.pill,#logout,#newSeason,#delSeason,#cancel{position:relative}
+/* Lichtkante: hell an den diagonalen Ecken */
+nav::before,#logout::before,#newSeason::before,#delSeason::before,#cancel::before,#save::before,.lens::before{content:"";position:absolute;inset:0;border:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--g-rim),var(--g-rim2) 30%,var(--g-edge) 50%,var(--g-rim2) 70%,var(--g-rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.pill{box-shadow:var(--g-shadow),inset 0 1px 0 var(--g-rim),inset 0 0 0 1px var(--g-edge)}
+#logout:active,#newSeason:active,#delSeason:active,#cancel:active,#save:active,.pill:active{scale:1.04}
+#logout,#newSeason,#delSeason,#cancel,#save,.pill{transition:scale .35s cubic-bezier(.3,1.6,.5,1)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 16px));display:flex;padding:5px;--r:32px;border-radius:var(--r);touch-action:none;-webkit-user-select:none;user-select:none}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:calc(var(--r) - 5px);font-size:11px;font-weight:600}
+nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.lens{position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:calc(var(--r) - 5px);background:var(--g-lens);translate:calc(var(--i,0) * 100%) 0;transition:translate .5s cubic-bezier(.3,1.35,.45,1),scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+nav.drag .lens{scale:1.14 1.22;background:rgb(255 255 255 / .12);box-shadow:0 10px 30px rgb(0 0 0 / .18);transition:scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+nav button[aria-current=page]{color:var(--acc)}
+nav button svg{transition:scale .35s cubic-bezier(.3,1.7,.5,1)}
+nav button[aria-current=page] svg{scale:1.1}
+@media (prefers-reduced-transparency:reduce){nav,.pill,#logout,#newSeason,#delSeason,#cancel{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* ---- Dialog ---- */
+dialog{width:min(340px,calc(100% - 48px));border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);background:var(--card);color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),var(--shadow);text-align:center}
+dialog::backdrop{background:rgb(0 0 0 / .4)}
+dialog h3{margin:8px 0;font-size:19px}
+dialog div{display:flex;gap:8px;margin-top:16px}
+dialog button{flex:1;min-height:48px;border-radius:calc(var(--radius) - var(--pad));background:var(--fill);font-weight:600}
+dialog #delYes{background:var(--bad);color:var(--on)}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="icon-512.png" alt=""><b>Skibüechli</b></div>
+<script>try{if(sessionStorage.getItem("tab"))document.getElementById("splash").remove()}catch(e){}</script>
+<main>
+<button type="button" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Einstellungen</button>
+<header><h1 id="title">Erfassen</h1><select id="season" class="pill" aria-label="Saison"></select></header>
+<div id="status" role="status">Verbinde …</div>
+<div data-view="add">
+<form id="form">
+<div class="group"><label class="cell">Datum <input type="date" id="date" required></label></div>
+<h2>Skigebiet</h2><fieldset><div class="group" id="areas"></div></fieldset>
+<h2>Wer war dabei?</h2><fieldset><div class="group" id="people"></div></fieldset>
+<button class="big" id="save" disabled><span class="swap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span id="saveTxt">Speichern</span></button><button type="button" class="big" id="cancel" hidden>Abbrechen</button>
+<div class="mut" id="msg" role="status"></div>
+</form>
+</div>
+<div data-view="pass" hidden>
+<div class="group" id="pct"><svg class="hill" viewBox="0 0 358 124" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="hillClip"><path d="M0 124 60 70 95 92 180 14 245 78 285 55 358 124Z"/></clipPath></defs><g clip-path="url(#hillClip)"><rect class="hill-bg" width="358" height="124"/><rect id="hillFill" y="124" width="358" height="124"/></g></svg><b id="pctNum">–</b><span class="mut" id="pctText"></span></div>
+<div id="stats"></div>
+</div>
+<div data-view="stats" hidden>
+<div class="hero"><svg id="peaks" viewBox="0 0 360 250" role="img" aria-label="Bergpanorama: Besuche pro Skigebiet"></svg></div>
+<p id="fav"></p>
+<div class="group" id="perPerson"><strong>Skitage pro Person</strong></div>
+</div>
+<div data-view="set" hidden>
+<div data-sub="root">
+<div class="group">
+<button type="button" class="cell row-nav" data-go="season"><span class="badge" style="background:oklch(0.57 0.17 45)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><span class="grow">Saisons</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+<button type="button" class="cell row-nav" data-go="prices"><span class="badge" style="background:oklch(0.57 0.12 165)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="grow">Preise</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+<!--export-row--></div>
+<div class="foot"><!--logout--></div>
+</div>
+<div data-sub="prices" hidden><div class="seg-ctl" role="group" aria-label="Preisart"><button type="button" data-price="year" aria-pressed="true">Jahreskarte</button><button type="button" data-price="day" aria-pressed="false">Tageskarte</button></div><div data-pane="year"><h2>Pro Person in Fr.</h2><div class="group" id="jk"></div></div><div data-pane="day" hidden><h2>Pro Skigebiet in Fr.</h2><div id="rates"></div></div><h2>Preise gelten für die oben gewählte Saison.</h2></div>
+<div data-sub="season" hidden>
+<h2>Neue Saison, Preise werden übernommen</h2>
+<button type="button" class="big" id="newSeason" disabled></button>
+<h2>Oben gewählte Saison mit allen Skitagen entfernen</h2>
+<button type="button" class="big" id="delSeason" disabled></button>
+</div>
+</div>
+<div data-view="list" hidden>
+<button type="button" id="only" hidden></button>
+<div id="list"></div>
+<h2 id="count"></h2>
+</div>
+</main>
+<dialog id="delDialog" aria-labelledby="delTitle">
+<h3 id="delTitle"></h3><p id="delText" class="mut"></p>
+<div><button type="button" id="delNo" autofocus>Abbrechen</button><button type="button" id="delYes">Löschen</button></div>
+</dialog>
+<nav aria-label="Tabs">
+<span class="lens" aria-hidden="true"></span>
+<button type="button" data-tab="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>Erfassen</button>
+<button type="button" data-tab="list"><svg viewBox="0 0 24 24"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skitage</button>
+<button type="button" data-tab="pass"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></svg>Bilanz</button>
+<button type="button" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>Statistik</button>
+<button type="button" data-tab="set"><svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Einstellungen</button>
+</nav>
+<script>
+const AREAS={holzegg:{n:"Holzegg",c:"var(--c1)",kid:31,ad:49},brunni:{n:"Brunni-Haggenegg",c:"var(--c2)",kid:28,ad:41},ybrig:{n:"Hoch-Ybrig",c:"var(--c3)",kid:35,ad:62}};
+const PEOPLE={mami:{n:"Mami",t:"ad"},daedi:{n:"Dädi",t:"ad"},nina:{n:"Nina",t:"kid"}};
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+// Saison läuft von August bis Juli
+const seasonOf=iso=>{const y=+iso.slice(0,4),s=+iso.slice(5,7)>=8?y:y-1;return s+"-"+String(s+1).slice(2)};
+const label=s=>s.replace("-","/");
+const chf=n=>(Number.isInteger(n)?n:n.toFixed(2))+" Fr.";
+let db=null,visits=[],passes={},editId=null,season=seasonOf(today()),delId=null,busy=false,loaded=false;
+
+function chips(box,type,name,items){for(const k in items){const l=el("label",null,"cell"),i=el("input");i.type=type;i.name=name;i.value=k;if(type==="radio")i.required=true;l.append(el("span",items[k].n),i);box.append(l)}}
+const PIC=["m8 3 4 8 5-5 5 15H2L8 3z"];
+for(const k in AREAS){
+ const l=el("label",null,"tile"),i=el("input"),s=document.createElementNS("http://www.w3.org/2000/svg","svg"),path=document.createElementNS("http://www.w3.org/2000/svg","path");
+ i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");path.setAttribute("d",PIC[0]);s.append(path);
+ l.style.setProperty("--c",AREAS[k].c);l.append(i,s,el("span",AREAS[k].n));$("areas").append(l);
+}for(const k in PEOPLE){
+ const l=el("label",null,"face"),i=el("input"),img=el("img");
+ i.type="checkbox";i.name="who";i.value=k;i.setAttribute("aria-label",PEOPLE[k].n);img.src=`avatar-${k}.jpg`;img.alt="";
+ const t=el("span",null,"tick");t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg>';
+ l.append(i,img,t);$("people").append(l);
+}
+// Personenbild federt beim Antippen
+for(const id of ["people"]){
+ $(id).addEventListener("change",e=>{const l=e.target.closest("label");l.classList.remove("go");void l.offsetWidth;l.classList.add("go")});
+ $(id).addEventListener("animationend",e=>e.target.closest("label")?.classList.remove("go"));
+}
+// Tageskartenpreise gelten pro Saison. Ohne eigenen Eintrag: letzte frühere Saison, sonst Standard
+const defaults=()=>Object.fromEntries(Object.entries(AREAS).map(([k,a])=>[k,{ad:a.ad,kid:a.kid}]));
+const ratesFor=s=>{const prev=Object.keys(passes).filter(x=>x<=s&&passes[x].rates).sort().pop();return prev?passes[prev].rates:defaults()};
+const price=(s,area,type)=>ratesFor(s)[area]?.[type]??AREAS[area][type];
+const cost=(v,k)=>price(seasonOf(v.date),v.area,PEOPLE[k].t);
+$("date").value=today();
+document.querySelectorAll("[name=who]").forEach(i=>i.checked=true);
+const checked=name=>[...document.querySelectorAll(`[name=${name}]:checked`)].map(i=>i.value);
+function fill(date,area,who){$("date").value=date;document.querySelectorAll("[name=area]").forEach(i=>i.checked=i.value===area);document.querySelectorAll("[name=who]").forEach(i=>i.checked=who.includes(i.value))}
+function resetForm(){$("msg").textContent="";editId=null;fill(today(),null,Object.keys(PEOPLE));$("saveTxt").textContent="Speichern";$("cancel").hidden=true}
+function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").textContent="Änderung speichern";$("cancel").hidden=false;$("msg").textContent="";show("add")}
+$("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
+const SUBS={season:"Saisons",prices:"Preise"};
+let endSlide=null;
+// Nur der Seiteninhalt bewegt sich; Menü und Hintergrund bleiben unberührt
+function slide(dir,fn){
+ if(endSlide)endSlide();
+ if(!dir||matchMedia("(prefers-reduced-motion:reduce)").matches){fn();return}
+ const page=document.querySelector("main"),ghost=page.cloneNode(true),r=page.getBoundingClientRect();
+ ghost.querySelectorAll("[name]").forEach(e=>e.removeAttribute("name"));
+ const sel=page.querySelectorAll("select");ghost.querySelectorAll("select").forEach((e,i)=>e.selectedIndex=sel[i].selectedIndex);
+ ghost.querySelectorAll("clipPath,linearGradient,radialGradient").forEach(d=>{const old="url(#"+d.id+")";d.id+="-ghost";ghost.querySelectorAll("*").forEach(e=>{for(const at of ["fill","stroke","clip-path"])if(e.getAttribute(at)===old)e.setAttribute(at,"url(#"+d.id+")")})});
+ ghost.classList.add("ghost");ghost.inert=true;
+ fn();
+ Object.assign(ghost.style,{top:r.top+"px",left:r.left+"px",width:r.width+"px"});
+ page.after(ghost);
+ document.documentElement.style.overflowX="clip";
+ const x=v=>({transform:`translateX(${v})`}),o={duration:380,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"};
+ let out,inn;
+ if(dir==="fwd"){out=[x(0),x("-100vw")];inn=[x("100vw"),x(0)]}
+ else if(dir==="back"){out=[x(0),x("100vw")];inn=[x("-100vw"),x(0)]}
+ else if(dir==="push"){out=[{...x(0),opacity:1},{opacity:0,offset:.4},{...x("-28vw"),opacity:0}];inn=[x("100vw"),x(0)]}
+ else{out=[x(0),x("100vw")];inn=[{...x("-28vw"),opacity:0},{opacity:0,offset:.6},{...x(0),opacity:1}]}
+ const runs=[ghost.animate(out,o),page.animate(inn,o)],end=()=>{if(endSlide!==end)return;endSlide=null;runs.forEach(a=>a.cancel());ghost.remove();document.documentElement.style.overflowX=""};
+ endSlide=end;runs[1].finished.then(end,()=>{});
+}
+function openSub(name){
+ document.querySelectorAll("[data-sub]").forEach(d=>d.hidden=d.dataset.sub!==name);
+ $("back").hidden=name==="root";$("title").textContent=SUBS[name]||"Einstellungen";scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>slide("push",()=>openSub(b.dataset.go)));
+$("back").onclick=()=>show("set");
+document.querySelectorAll("[data-price]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-price]").forEach(o=>o.setAttribute("aria-pressed",o===b));
+ document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.price)});
+const TITLES={add:"Erfassen",list:"Skitage",pass:"Bilanz",stats:"Statistik",set:"Einstellungen"};
+let tab="add";
+var only;
+function show(t){
+ const k=Object.keys(TITLES),d=k.indexOf(t)-k.indexOf(tab);
+ const dir=document.querySelector("nav").classList.contains("drag")?"":d?(d>0?"fwd":"back"):t==="set"&&!$("back").hidden?"pop":"";
+ tab=t;document.querySelector("nav").style.setProperty("--i",k.indexOf(t));
+ slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(only){only=null;render()}show(b.dataset.tab)});
+let swipeFrom=null;
+addEventListener("touchstart",e=>{
+ const t=e.target,row=t.closest&&t.closest(".swipe");
+ swipeFrom=e.touches.length>1||t.closest("nav,input,select,textarea,dialog,#splash")?null:{x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now(),row,open:row?row.scrollLeft>2:false};
+},{passive:true});
+addEventListener("touchcancel",()=>swipeFrom=null,{passive:true});
+addEventListener("touchend",e=>{
+ const f=swipeFrom;swipeFrom=null;if(!f||e.touches.length)return;
+ const dx=e.changedTouches[0].clientX-f.x,dy=e.changedTouches[0].clientY-f.y;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.7||Date.now()-f.at>700)return;
+ if(f.row&&(dx<0||f.open))return;
+ if(!$("back").hidden){if(dx>0)$("back").click();return}
+ const k=Object.keys(TITLES),n=k[k.indexOf(tab)+(dx<0?1:-1)];if(n)show(n);
+},{passive:true});
+show("add");
+addEventListener("scroll",()=>document.documentElement.classList.toggle("scrolled",scrollY>8),{passive:true});
+
+// Felder der Jahreskarte einmal aufbauen, danach nur aktualisieren
+only=null;
+$("only").onclick=()=>{only=null;render()};
+const stat={};
+for(const k in PEOPLE){
+ const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),i=el("i"),res=el("div"),l=el("label",null,"cell"),inp=el("input");l.append(el("span",PEOPLE[k].n));
+ const av=el("img",null,"av"),who=el("div"),tag=el("span","★ Geschafft","won-tag"),total=el("span",null,"total");av.src=`avatar-${k}.jpg`;av.alt="";tag.hidden=true;
+ who.append(el("strong",PEOPLE[k].n),info);h.append(av,who,tag);d.append(total);bar.append(i);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
+ stat[k]={info,i,res,inp,card:d,tag,total};
+ d.tabIndex=0;d.setAttribute("role","button");
+ d.onclick=()=>{only=k;delId=null;render();show("list")};
+ d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.onclick()}};
+ inp.onchange=async()=>{const s=season,data={...passes[s]};data[k]=inp.value===""?0:Math.max(0,+inp.value);
+  try{await db.doc("passes/"+s).set(data)}catch(e){$("status").textContent="Preis konnte nicht gespeichert werden."}};
+}
+
+const PENCIL=["M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z","m15 5 4 4"];
+const TRASH=["M10 11v6","M14 11v6","M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6","M3 6h18","M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"];
+function iconBtn(name,paths,cls){
+ const b=el("button",null,cls),s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ b.type="button";b.setAttribute("aria-label",name);s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");
+ for(const d of paths){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);s.append(p)}
+ b.append(s);return b;
+}
+// Restliche Skitage, gerechnet mit dem bisherigen Durchschnittspreis
+function left(rest,sum,days,type){
+ const avg=days?sum/days:Object.keys(AREAS).reduce((t,a)=>t+price(season,a,type),0)/Object.keys(AREAS).length;
+ if(!avg)return "";const n=Math.ceil(rest/avg);return ` · ca. ${n} ${n===1?"Skitag":"Skitage"}`;
+}
+let winners=[];
+function celebrate(){
+ if($("stats").closest("[data-view]").hidden||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ let fresh=false;
+ for(const k of winners){const key=`konfetti-${season}-${k}`;try{if(!localStorage.getItem(key)){localStorage.setItem(key,"1");fresh=true}}catch(e){}}
+ if(!fresh)return;
+ for(let i=0;i<90;i++){
+  const c=el("i",null,"confetti");c.style.left=Math.random()*100+"vw";c.style.background=`oklch(0.72 0.17 ${Math.random()*360})`;document.body.append(c);
+  c.animate([{transform:"translateY(0) rotate(0)"},{transform:`translate(${Math.random()*120-60}px,105vh) rotate(${Math.random()*900}deg)`}],{duration:1800+Math.random()*1600,delay:Math.random()*500,easing:"cubic-bezier(.3,.4,.6,1)",fill:"backwards"}).onfinish=()=>c.remove();
+ }
+}
+const rateInputs=[];
+for(const a in AREAS){
+ const g=el("div",null,"group rates");$("rates").append(el("h2",AREAS[a].n),g);
+ for(const [type,name] of [["ad","Erwachsene"],["kid","Kind"]]){
+  const l=el("label",null,"cell"),i=el("input");i.type="number";i.min="0";i.step="0.05";i.inputMode="decimal";i.disabled=true;
+  l.append(el("span",name),i);g.append(l);rateInputs.push({a,type,i});
+  i.onchange=async()=>{const s=season,rates=structuredClone(ratesFor(s));
+   if(i.value===""){render();return}
+   (rates[a]??={})[type]=Math.max(0,+i.value);
+   try{await db.doc("passes/"+s).set({...passes[s],rates})}catch(e){$("status").textContent="Preis konnte nicht gespeichert werden."}};
+ }
+}
+// Neue Saison: Preise der letzten Saison als Vorlage
+const nextSeason=s=>{const y=+s.slice(0,4)+1;return y+"-"+String(y+1).slice(2)};
+var armed=false;
+$("newSeason").onclick=async()=>{
+ if(!armed){armed=true;render();return}
+ armed=false;
+ const latest=[seasonOf(today()),...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)].sort().pop(),nx=nextSeason(latest);
+ const from=passes[latest]||{};
+ try{await db.doc("passes/"+nx).set({mami:from.mami||0,daedi:from.daedi||0,nina:from.nina||0,rates:ratesFor(latest)});season=nx;render()}
+ catch(e){$("status").textContent="Saison konnte nicht erstellt werden.";render()}
+};
+// Linse mit dem Finger über die Tab-Leiste ziehen
+{const nav=document.querySelector("nav"),names=[...nav.querySelectorAll("button")].map(b=>b.dataset.tab);
+ let x0=null,dragged=false;
+ const pos=x=>{const r=nav.getBoundingClientRect(),w=(r.width-10)/names.length;return Math.max(0,Math.min(names.length-1,(x-r.left-5)/w-.5))};
+ nav.addEventListener("pointerdown",e=>{x0=e.clientX;dragged=false});
+ addEventListener("pointermove",e=>{if(x0===null||(!dragged&&Math.abs(e.clientX-x0)<8))return;dragged=true;nav.classList.add("drag");const i=pos(e.clientX);nav.style.setProperty("--i",i);const t=names[Math.round(i)];if(t!==tab){show(t);nav.style.setProperty("--i",i)}});
+ const end=()=>{if(x0===null)return;x0=null;nav.classList.remove("drag");nav.style.setProperty("--i",names.indexOf(tab))};
+ addEventListener("pointerup",end);addEventListener("pointercancel",end);
+ nav.addEventListener("click",e=>{if(dragged&&e.detail){e.stopPropagation();dragged=false}},true);
+}
+// Ganze Saison löschen, erst nach Warnung
+let delTarget=null;
+$("delSeason").onclick=()=>{
+ delTarget=season;const n=visits.filter(v=>seasonOf(v.date)===delTarget).length;
+ $("delTitle").textContent=`Saison ${label(delTarget)} löschen?`;
+ $("delText").textContent=`${n} ${n===1?"Skitag":"Skitage"} und alle Preise dieser Saison werden gelöscht. Das lässt sich nicht rückgängig machen.`;
+ $("delDialog").showModal();
+};
+$("delNo").onclick=()=>$("delDialog").close();
+$("delYes").onclick=async()=>{
+ const s=delTarget;$("delDialog").close();$("delSeason").disabled=true;
+ try{
+  for(const v of visits.filter(v=>seasonOf(v.date)===s))await db.doc("visits/"+v.id).delete();
+  if(passes[s])await db.doc("passes/"+s).delete();
+  resetForm();season=seasonOf(today());$("status").textContent="";
+ }catch(e){$("status").textContent="Saison konnte nicht vollständig gelöscht werden."}
+ $("delSeason").disabled=false;render();
+};
+// Wer dabei war, als kleine runde Bilder
+function crew(people){const d=el("div",null,"crew mut");for(const k of people){const i=el("img");i.src=`avatar-${k}.jpg`;i.alt=i.title=PEOPLE[k].n;d.append(i)}return d}
+// Prozentanzeige: Zahl zählt hoch, Berg füllt sich
+let heroPct=null,heroFrame=0;
+function showPct(v){cancelAnimationFrame(heroFrame);paintPct(v)}
+function paintPct(v){const n=v===null?0:Math.min(v,100);$("pctNum").textContent=v===null?"–":v+" %";$("hillFill").setAttribute("y",124-110*n/100-(n>=100?14:0));$("pct").classList.toggle("full",n>=100)}
+function countPct(){if(heroPct===null||matchMedia("(prefers-reduced-motion:reduce)").matches)return showPct(heroPct);
+ cancelAnimationFrame(heroFrame);const to=heroPct,t0=performance.now();paintPct(0);
+ const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1100));paintPct(Math.round(to*(1-(1-p)**3)));if(p<1)heroFrame=requestAnimationFrame(step)};heroFrame=requestAnimationFrame(step)}
+new IntersectionObserver(e=>{if(e.at(-1).isIntersecting)countPct()}).observe(document.getElementById("pct"));
+// Skitage pro Person, einmal aufgebaut und danach nur aktualisiert
+const pp={};
+for(const k in PEOPLE){
+ const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),n=el("b"),track=el("div",null,"track"),bar=el("i");
+ img.src=`avatar-${k}.jpg`;img.alt="";top.append(el("span",PEOPLE[k].n),n);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,bar};
+}
+function render(){
+ for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
+ const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
+ $("season").replaceChildren(...seasons.map(s=>{const o=el("option",label(s));o.value=s;return o}));$("season").value=season;
+ $("delSeason").textContent=`Saison ${label(season)} löschen`;
+ const nx=nextSeason(seasons[0]);$("newSeason").textContent=armed?`Saison ${label(nx)} wirklich erstellen?`:`Neue Saison ${label(nx)} erstellen`;
+ const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
+ const listed=only?rows.filter(v=>v.people.includes(only)):rows;
+ $("only").hidden=!only;if(only)$("only").textContent=`Nur ${PEOPLE[only].n}  ✕`;
+ let sumAll=0,passAll=0,allSet=true;winners=[];
+ for(const k in PEOPLE){
+  const mine=rows.filter(v=>v.people.includes(k)),sum=mine.reduce((s,v)=>s+cost(v,k),0),price=+(passes[season]?.[k])||0,x=stat[k];
+  sumAll+=sum;passAll+=price;if(price&&sum>=price)winners.push(k);if(!price)allSet=false;
+  x.info.textContent=`${mine.length} ${mine.length===1?"Skitag":"Skitage"}`;x.total.textContent=chf(sum);
+  const won=price>0&&sum>=price;x.card.classList.toggle("won",won);x.tag.hidden=!won;
+  x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
+  x.res.className=!price?"mut":sum>=price?"good":"bad";
+  x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)}${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
+  if(document.activeElement!==x.inp)x.inp.value=price||"";
+ }
+ heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
+ $("pctText").textContent=allSet?"der Jahreskarten herausgefahren":"Jahreskartenpreise in den Einstellungen erfassen";
+ const days=k=>rows.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
+ for(const k in pp){pp[k].n.textContent=days(k);pp[k].bar.style.width=days(k)/most*100+"%"}
+ pie(rows);celebrate();
+ $("count").textContent=listed.length?`${listed.length} ${listed.length===1?"Skitag":"Skitage"} in dieser Saison · Zum Bearbeiten oder Löschen nach links wischen`:"";
+ const items=listed.map(v=>{
+  const li=el("li",null,"cell"),stripe=el("span",null,"stripe"),info=el("div",null,"info"),acts=el("div",null,"acts");
+  const total=v.people.reduce((s,k)=>s+cost(v,k),0);
+  stripe.style.background=AREAS[v.area].c;
+  info.append(el("strong",AREAS[v.area].n),el("div",new Date(v.date+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}),"mut"),crew(v.people));
+  const sure=delId===v.id,e=iconBtn("Bearbeiten",PENCIL),d=sure?el("button","Löschen?","del sure"):iconBtn("Löschen",TRASH,"del");
+  e.onclick=()=>startEdit(v);
+  d.onclick=async()=>{if(delId!==v.id){delId=v.id;render();return}delId=null;try{await db.doc("visits/"+v.id).delete();if(editId===v.id)resetForm()}catch(x){$("status").textContent="Löschen fehlgeschlagen.";render()}};
+  acts.append(e,d); const swipe=el("div",null,"swipe"),main=el("div",null,"main");const pill=el("span",chf(total),"sum");pill.style.setProperty("--area",AREAS[v.area].c);main.append(stripe,info,pill);swipe.append(main,acts);li.append(swipe);
+  swipe.dataset.id=v.id;
+  swipe.onscroll=()=>{
+   if(swipe.scrollLeft>8)document.querySelectorAll("#list .swipe").forEach(o=>{if(o!==swipe&&o.scrollLeft)o.scrollTo({left:0,behavior:"smooth"})});
+   else if(delId===v.id&&swipe.dataset.was){delId=null;render()}
+   if(swipe.scrollLeft>8)swipe.dataset.was=1};
+  return [v.date.slice(0,7),li]});
+ const months=[];let month="",ul;
+ for(const [m,li] of items){if(m!==month){month=m;ul=el("ul",null,"group");months.push(el("h2",new Date(m+"-15T12:00").toLocaleDateString("de-CH",{month:"long",year:"numeric"})),ul)}ul.append(li)}
+ if(!items.length){ul=el("ul",null,"group");ul.append(el("li",loaded?"Noch keine Skitage in dieser Saison.":"Noch nicht geladen.","cell mut"));months.push(ul)}
+ $("list").replaceChildren(...months);
+ // Offene Zeile (Rückfrage beim Löschen) nach dem Neuzeichnen offen lassen
+ const open=delId&&[...document.querySelectorAll("#list .swipe")].find(s=>s.dataset.id===delId);if(open)open.scrollLeft=999;
+}
+
+function svgEl(parent,tag,attr,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attr)e.setAttribute(k,attr[k]);if(text!=null)e.textContent=text;parent.append(e);return e}
+let drawn="";
+function pie(rows){
+ const n=rows.length,keys=Object.keys(AREAS),count=keys.map(k=>rows.filter(v=>v.area===k).length),max=Math.max(...count);
+ // Nur neu zeichnen, wenn sich etwas geändert hat, sonst startet die Animation erneut
+ if(drawn===count.join())return;drawn=count.join();
+ const peaks=$("peaks");peaks.replaceChildren();
+ // Alpenglühen: Nachthimmel, Berge in den Farben der Skigebiete
+ const mix=(c,p)=>`fill:color-mix(in oklab,${c},oklch(0.16 0.05 285) ${p}%)`;
+ for(let i=0;i<22;i++)svgEl(peaks,"circle",{cx:(i*i*53+i*29+80)%360,cy:6+(i*i*17+i*41)%96,r:i%5?.8:1.3,fill:"#fff",opacity:.35+i%4*.15});
+ svgEl(peaks,"path",{d:"M47 24a17 17 0 1 0 14 27 14 14 0 0 1-14-27Z",fill:"#f6e7c1"});
+ svgEl(peaks,"path",{d:"M0 170 45 125 95 165 150 105 215 165 265 118 320 168 360 138V215H0Z",style:"fill:oklch(0.55 0.11 350)",opacity:".22"});
+ const base=212;
+ keys.forEach((k,i)=>{
+  const x=68+i*112,c=count[i],ht=c?55+105*c/max:22,top=base-ht,w=76,col=AREAS[k].c,g=svgEl(peaks,"g",{class:"peak",style:`animation-delay:${i*.12}s`});
+  svgEl(g,"path",{d:`M${x-w} ${base}L${x} ${top}L${x+w} ${base}Z`,style:mix(col,55)});
+  svgEl(g,"path",{d:`M${x} ${top}L${x-w} ${base}H${x-12}L${x+6} ${top+ht*.5}Z`,style:mix(col,22)});
+  svgEl(g,"path",{d:`M${x} ${top}l${w*.27} ${ht*.27}l${-w*.16} ${-ht*.03}L${x} ${top+ht*.36}l${-w*.13} ${-ht*.11}l${-w*.15} ${ht*.03}Z`,style:"fill:oklch(0.85 0.07 35)"});
+  svgEl(g,"text",{x,y:base-12,fill:"#fff","font-size":c?22:13},c);
+  if(c&&c===max){const f=svgEl(peaks,"g",{class:"flag"});svgEl(f,"path",{d:`M${x} ${top+2}v-26`,stroke:"#fff","stroke-width":2.5,"stroke-linecap":"round"});svgEl(f,"path",{d:`M${x+1} ${top-24}l22 7-22 8Z`,fill:"oklch(0.65 0.21 28)"})}
+ });
+ for(let i=0;i<40;i++)svgEl(peaks,"circle",{class:"flake",cx:(i*i*37+i*71)%360,cy:(i*i*13+i*19)%80,r:1+i%3*.6,style:`animation-delay:-${(i*1.3)%7}s`});
+ svgEl(peaks,"path",{d:`M0 ${base-3}Q90 ${base-10} 180 ${base-2}T360 ${base-5}V250H0Z`,style:"fill:oklch(0.32 0.07 285)"});
+ // Tannen am Fuss der Berge, mit Schnee auf der Spitze
+ for(const [x,y,z] of [[14,216,1.1],[32,219,.75],[114,215,.8],[127,218,1],[232,217,.9],[245,214,.65],[330,218,.8],[347,215,1.15]]){
+  const t=svgEl(peaks,"g",{transform:`translate(${x} ${y}) scale(${z})`});
+  svgEl(t,"path",{d:"M0-34 9-20H5L13-8H8L16 5H-16L-8-8H-13L-5-20H-9Z",style:"fill:oklch(0.27 0.06 190)"});
+  svgEl(t,"path",{d:"M0-34 6-25 2-26 0-23-3-26-6-25Z",fill:"#dfe6ff"});
+ }
+ keys.forEach((k,i)=>svgEl(peaks,"text",{x:68+i*112,y:236,fill:"#fff","font-size":11.5},AREAS[k].n));
+ const best=keys.filter((k,i)=>max&&count[i]===max).map(k=>AREAS[k].n);
+ $("fav").textContent=!n?"Noch keine Gipfel erobert.":best.length>1?"Gleichstand: "+best.join(" und "):"Euer Favorit: "+best[0];
+}
+
+let dupOk="";
+$("form").addEventListener("change",()=>{if(!dupOk)return;dupOk="";$("msg").textContent="";$("saveTxt").textContent=editId?"Änderung speichern":"Speichern"});
+$("season").onchange=e=>{season=e.target.value;delId=null;render()};
+$("form").onsubmit=async e=>{
+ e.preventDefault();if(!db||busy)return;
+ const data={date:$("date").value,area:checked("area")[0],people:checked("who")};
+ if(!data.people.length){$("msg").textContent="Bitte mindestens eine Person wählen.";return}
+ // Beim Bearbeiten nur warnen, wenn Datum oder Person neu dazukommt
+ const old=visits.find(v=>v.id===editId),fresh=data.people.filter(k=>!(old?.date===data.date&&old.people.includes(k)));
+ const clash=visits.filter(v=>v.date===data.date&&v.id!==editId&&v.people.some(k=>fresh.includes(k)));
+ const sig=JSON.stringify(data);
+ if(clash.length&&dupOk!==sig){
+  dupOk=sig;const who=fresh.filter(k=>clash.some(v=>v.people.includes(k))).map(k=>PEOPLE[k].n);
+  $("msg").textContent=`${who.join(", ")} ${who.length>1?"sind":"ist"} an diesem Tag schon erfasst (${[...new Set(clash.map(v=>AREAS[v.area].n))].join(", ")}).`;
+  $("saveTxt").textContent="Trotzdem speichern";return}
+ dupOk="";
+ busy=true;$("save").disabled=true;$("msg").textContent="Speichere …";
+ try{
+  const s=seasonOf(data.date);
+  if(!passes[s]?.rates)await db.doc("passes/"+s).set({...passes[s],rates:ratesFor(s)});
+  if(editId)await db.doc("visits/"+editId).set(data);else await db.collection("visits").add(data);
+  season=seasonOf(data.date);resetForm();show("add");render();$("msg").textContent="Gespeichert";$("save").classList.add("done");setTimeout(()=>$("save").classList.remove("done"),1500);
+ }catch(x){$("msg").textContent="Speichern fehlgeschlagen. Hast du Schreibrechte?"}
+ busy=false;$("save").disabled=false;
+};
+
+render();
+window.claude?.hot?.snapshot(()=>({date:$("date").value,area:checked("area")[0],who:checked("who"),editId,season,tab}));
+const restore=s=>{if(!s?.date)return;season=s.season;fill(s.date,s.area,s.who);if(s.editId){editId=s.editId;$("cancel").hidden=false;$("saveTxt").textContent="Änderung speichern"}show(s.tab||"add");render()};
+window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data);
+
+(async()=>{
+ db=window.claude?await window.claude.use("db"):null;
+ if(!db){$("status").textContent="Kein Speicher verfügbar. Bitte angemeldet auf claude.ai öffnen.";return}
+ const fail=()=>{$("status").textContent="Daten konnten nicht geladen werden. Bitte Seite neu öffnen."};
+ const timer=setTimeout(fail,10000);
+ db.collection("visits").onSnapshot(q=>{clearTimeout(timer);loaded=true;$("status").textContent="";$("save").disabled=busy;
+  visits=q.docs.map(d=>({...d.data(),id:d.id})).filter(v=>AREAS[v.area]&&typeof v.date==="string"&&Array.isArray(v.people)).map(v=>({...v,people:v.people.filter(k=>PEOPLE[k])}));render()},fail);
+ db.collection("passes").onSnapshot(q=>{passes={};q.docs.forEach(d=>passes[d.id]=d.data());for(const k in stat)stat[k].inp.disabled=false;for(const r of rateInputs)r.i.disabled=false;$("newSeason").disabled=false;$("delSeason").disabled=false;render()},fail);
+})();
+</script>
+</body>
+</html>
