@@ -156,8 +156,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="stats"></div>
 </div>
 <style>
-.hero{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:inset 0 1px 0 var(--hi);background:oklch(0.75 0.11 245);background:linear-gradient(in oklch 180deg,oklch(0.68 0.14 255),oklch(0.93 0.04 220))}
-@media (prefers-color-scheme:dark){.hero{background:oklch(0.25 0.07 265);background:linear-gradient(in oklch 180deg,oklch(0.2 0.06 275),oklch(0.42 0.09 245))}}
+.hero{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:inset 0 1px 0 rgb(255 255 255 / .12);background:oklch(0.19 0.07 275);background:linear-gradient(in oklch 180deg,oklch(0.17 0.07 275),oklch(0.29 0.1 290) 55%,oklch(0.48 0.12 20))}
 #peaks{display:block;width:100%;height:auto}
 #peaks text{text-anchor:middle;font-weight:700}
 .peak{transform-box:fill-box;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,1.3,.4,1) both}
@@ -559,22 +558,29 @@ function pie(rows){
  // Nur neu zeichnen, wenn sich etwas geändert hat, sonst startet die Animation erneut
  if(drawn===count.join())return;drawn=count.join();
  const peaks=$("peaks");peaks.replaceChildren();
- const defs=svgEl(peaks,"defs",{});
- keys.forEach((k,i)=>{const g=svgEl(defs,"linearGradient",{id:"g"+i,x1:0,y1:0,x2:0,y2:1}),c=AREAS[k].c;
-  svgEl(g,"stop",{offset:0,style:`stop-color:${c}`});svgEl(g,"stop",{offset:1,style:`stop-color:color-mix(in oklch,${c},black 35%)`})});
- for(let i=0;i<26;i++)svgEl(peaks,"circle",{class:"flake",cx:(i*97)%360,cy:(i*53)%90,r:1+i%3*.7,style:`animation-delay:-${(i*1.7)%7}s`});
- svgEl(peaks,"path",{d:"M0 165 45 120 95 160 150 95 215 160 265 110 320 165 360 130V215H0Z",fill:"#fff",opacity:".22"});
+ // Alpenglühen: Nachthimmel, Berge in den Farben der Skigebiete
+ const mix=(c,p)=>`fill:color-mix(in oklch,${c},oklch(0.16 0.05 285) ${p}%)`;
+ for(let i=0;i<22;i++)svgEl(peaks,"circle",{cx:(i*i*53+i*29+80)%360,cy:6+(i*i*17+i*41)%96,r:i%5?.8:1.3,fill:"#fff",opacity:.35+i%4*.15});
+ svgEl(peaks,"path",{d:"M47 24a17 17 0 1 0 14 27 14 14 0 0 1-14-27Z",fill:"#f6e7c1"});
+ svgEl(peaks,"path",{d:"M0 170 45 125 95 165 150 105 215 165 265 118 320 168 360 138V215H0Z",style:"fill:oklch(0.55 0.11 350)",opacity:".22"});
  const base=212;
  keys.forEach((k,i)=>{
-  const x=68+i*112,c=count[i],ht=c?55+105*c/max:22,top=base-ht,w=72,g=svgEl(peaks,"g",{class:"peak",style:`animation-delay:${i*.12}s`});
-  svgEl(g,"path",{d:`M${x-w} ${base}L${x-7} ${top+5}Q${x} ${top-3} ${x+7} ${top+5}L${x+w} ${base}Z`,fill:`url(#g${i})`});
-  const s=ht*.3,dx=w*.3;
-  svgEl(g,"path",{d:`M${x-dx} ${top+s}L${x-7} ${top+5}Q${x} ${top-3} ${x+7} ${top+5}L${x+dx} ${top+s}l${-dx*.45} ${-s*.22}L${x+dx*.15} ${top+s*1.12}L${x-dx*.3} ${top+s*.8}L${x-dx*.62} ${top+s*1.08}Z`,fill:"#fff"});
-  svgEl(g,"text",{x,y:base-10,fill:"#fff","font-size":c?24:14},c);
+  const x=68+i*112,c=count[i],ht=c?55+105*c/max:22,top=base-ht,w=76,col=AREAS[k].c,g=svgEl(peaks,"g",{class:"peak",style:`animation-delay:${i*.12}s`});
+  svgEl(g,"path",{d:`M${x-w} ${base}L${x} ${top}L${x+w} ${base}Z`,style:mix(col,55)});
+  svgEl(g,"path",{d:`M${x} ${top}L${x-w} ${base}H${x-12}L${x+6} ${top+ht*.5}Z`,style:mix(col,22)});
+  svgEl(g,"path",{d:`M${x} ${top}l${w*.27} ${ht*.27}l${-w*.16} ${-ht*.03}L${x} ${top+ht*.36}l${-w*.13} ${-ht*.11}l${-w*.15} ${ht*.03}Z`,style:"fill:oklch(0.85 0.07 35)"});
+  svgEl(g,"text",{x,y:base-12,fill:"#fff","font-size":c?22:13},c);
   if(c&&c===max){const f=svgEl(peaks,"g",{class:"flag"});svgEl(f,"path",{d:`M${x} ${top+2}v-26`,stroke:"#fff","stroke-width":2.5,"stroke-linecap":"round"});svgEl(f,"path",{d:`M${x+1} ${top-24}l22 7-22 8Z`,fill:"oklch(0.65 0.21 28)"})}
  });
- svgEl(peaks,"path",{d:`M0 ${base-3}Q90 ${base-10} 180 ${base-2}T360 ${base-5}V250H0Z`,fill:"#fff"});
- keys.forEach((k,i)=>svgEl(peaks,"text",{x:68+i*112,y:236,fill:"oklch(0.3 0.06 260)","font-size":11.5},AREAS[k].n));
+ for(let i=0;i<40;i++)svgEl(peaks,"circle",{class:"flake",cx:(i*i*37+i*71)%360,cy:(i*i*13+i*19)%80,r:1+i%3*.6,style:`animation-delay:-${(i*1.3)%7}s`});
+ svgEl(peaks,"path",{d:`M0 ${base-3}Q90 ${base-10} 180 ${base-2}T360 ${base-5}V250H0Z`,style:"fill:oklch(0.32 0.07 285)"});
+ // Tannen am Fuss der Berge, mit Schnee auf der Spitze
+ for(const [x,y,z] of [[14,216,1.1],[32,219,.75],[114,215,.8],[127,218,1],[232,217,.9],[245,214,.65],[330,218,.8],[347,215,1.15]]){
+  const t=svgEl(peaks,"g",{transform:`translate(${x} ${y}) scale(${z})`});
+  svgEl(t,"path",{d:"M0-34 9-20H5L13-8H8L16 5H-16L-8-8H-13L-5-20H-9Z",style:"fill:oklch(0.27 0.06 190)"});
+  svgEl(t,"path",{d:"M0-34 6-25 2-26 0-23-3-26-6-25Z",fill:"#dfe6ff"});
+ }
+ keys.forEach((k,i)=>svgEl(peaks,"text",{x:68+i*112,y:236,fill:"#fff","font-size":11.5},AREAS[k].n));
  const best=keys.filter((k,i)=>max&&count[i]===max).map(k=>AREAS[k].n);
  $("fav").textContent=!n?"Noch keine Gipfel erobert.":best.length>1?"Gleichstand: "+best.join(" und "):"Euer Favorit: "+best[0];
 }
@@ -651,7 +657,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 29.12.2026 21:21 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 29.12.2026 21:27 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
