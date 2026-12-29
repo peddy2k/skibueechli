@@ -213,6 +213,27 @@ html,body{overscroll-behavior-y:contain}
 #newSeason{background:var(--card);color:var(--acc);margin-top:0}
 #delSeason{background:var(--card);color:var(--bad)}
 .foot{margin-top:auto;padding-top:24px}
+html[data-vt] main{view-transition-name:page}
+html[data-vt] nav{view-transition-name:menu}
+::view-transition-group(*){animation:none}
+::view-transition-old(*),::view-transition-new(*){animation:none;mix-blend-mode:normal}
+::view-transition-group(menu){z-index:2}
+::view-transition-old(menu){display:none}
+::view-transition-old(page){translate:0 var(--vt-y,0)}
+html[data-vt=fwd]::view-transition-old(page){animation:vt-to-left .38s cubic-bezier(.32,.72,0,1) both}
+html[data-vt=fwd]::view-transition-new(page){animation:vt-from-right .38s cubic-bezier(.32,.72,0,1) both}
+html[data-vt=back]::view-transition-old(page){animation:vt-to-right .38s cubic-bezier(.32,.72,0,1) both}
+html[data-vt=back]::view-transition-new(page){animation:vt-from-left .38s cubic-bezier(.32,.72,0,1) both}
+html[data-vt=push]::view-transition-old(page){animation:vt-under-out .38s cubic-bezier(.32,.72,0,1) both}
+html[data-vt=push]::view-transition-new(page){animation:vt-from-right .38s cubic-bezier(.32,.72,0,1) both}
+html[data-vt=pop]::view-transition-old(page){z-index:1;animation:vt-to-right .38s cubic-bezier(.32,.72,0,1) both}
+html[data-vt=pop]::view-transition-new(page){animation:vt-under-in .38s cubic-bezier(.32,.72,0,1) both}
+@keyframes vt-to-left{to{transform:translateX(-100vw)}}
+@keyframes vt-from-right{from{transform:translateX(100vw)}}
+@keyframes vt-to-right{to{transform:translateX(100vw)}}
+@keyframes vt-from-left{from{transform:translateX(-100vw)}}
+@keyframes vt-under-out{40%{opacity:0}to{transform:translateX(-28vw);opacity:0}}
+@keyframes vt-under-in{from{transform:translateX(-28vw);opacity:0}60%{opacity:0}}
 </style>
 <div data-view="set" hidden>
 <div data-sub="root">
@@ -336,11 +357,17 @@ function resetForm(){$("msg").textContent="";editId=null;fill(today(),null,Objec
 function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").textContent="Änderung speichern";$("cancel").hidden=false;$("msg").textContent="";show("add")}
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
 const SUBS={season:"Saisons",prices:"Preise"};
+let vtRun=0;
+function slide(dir,fn){
+ if(!dir||!document.startViewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches){fn();return}
+ const h=document.documentElement,run=++vtRun;h.dataset.vt=dir;h.style.setProperty("--vt-y",-scrollY+"px");
+ document.startViewTransition(fn).finished.finally(()=>{if(run===vtRun)delete h.dataset.vt});
+}
 function openSub(name){
  document.querySelectorAll("[data-sub]").forEach(d=>d.hidden=d.dataset.sub!==name);
  $("back").hidden=name==="root";$("title").textContent=SUBS[name]||"Einstellungen";scrollTo(0,0);
 }
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openSub(b.dataset.go));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>slide("push",()=>openSub(b.dataset.go)));
 $("back").onclick=()=>show("set");
 document.querySelectorAll("[data-price]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-price]").forEach(o=>o.setAttribute("aria-pressed",o===b));
@@ -348,7 +375,11 @@ document.querySelectorAll("[data-price]").forEach(b=>b.onclick=()=>{
 const TITLES={add:"Erfassen",list:"Skitage",pass:"Bilanz",stats:"Statistik",set:"Einstellungen"};
 let tab="add";
 var only;
-function show(t){tab=t;if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");document.querySelector("nav").style.setProperty("--i",Object.keys(TITLES).indexOf(t));if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()}
+function show(t){
+ const k=Object.keys(TITLES),d=k.indexOf(t)-k.indexOf(tab);
+ const dir=document.querySelector("nav").classList.contains("drag")?"":d?(d>0?"fwd":"back"):t==="set"&&!$("back").hidden?"pop":"";
+ tab=t;document.querySelector("nav").style.setProperty("--i",k.indexOf(t));
+ slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(only){only=null;render()}show(b.dataset.tab)});
 show("add");
 addEventListener("scroll",()=>document.documentElement.classList.toggle("scrolled",scrollY>8),{passive:true});
@@ -608,7 +639,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 28.12.2026 18:38 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 29.12.2026 17:17 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
