@@ -213,27 +213,8 @@ html,body{overscroll-behavior-y:contain}
 #newSeason{background:var(--card);color:var(--acc);margin-top:0}
 #delSeason{background:var(--card);color:var(--bad)}
 .foot{margin-top:auto;padding-top:24px}
-html[data-vt] main{view-transition-name:page}
-html[data-vt] nav{view-transition-name:menu}
-::view-transition-group(*){animation:none}
-::view-transition-old(*),::view-transition-new(*){animation:none;mix-blend-mode:normal}
-::view-transition-group(menu){z-index:2}
-::view-transition-old(menu){display:none}
-::view-transition-old(page){translate:0 var(--vt-y,0)}
-html[data-vt=fwd]::view-transition-old(page){animation:vt-to-left .38s cubic-bezier(.32,.72,0,1) both}
-html[data-vt=fwd]::view-transition-new(page){animation:vt-from-right .38s cubic-bezier(.32,.72,0,1) both}
-html[data-vt=back]::view-transition-old(page){animation:vt-to-right .38s cubic-bezier(.32,.72,0,1) both}
-html[data-vt=back]::view-transition-new(page){animation:vt-from-left .38s cubic-bezier(.32,.72,0,1) both}
-html[data-vt=push]::view-transition-old(page){animation:vt-under-out .38s cubic-bezier(.32,.72,0,1) both}
-html[data-vt=push]::view-transition-new(page){animation:vt-from-right .38s cubic-bezier(.32,.72,0,1) both}
-html[data-vt=pop]::view-transition-old(page){z-index:1;animation:vt-to-right .38s cubic-bezier(.32,.72,0,1) both}
-html[data-vt=pop]::view-transition-new(page){animation:vt-under-in .38s cubic-bezier(.32,.72,0,1) both}
-@keyframes vt-to-left{to{transform:translateX(-100vw)}}
-@keyframes vt-from-right{from{transform:translateX(100vw)}}
-@keyframes vt-to-right{to{transform:translateX(100vw)}}
-@keyframes vt-from-left{from{transform:translateX(-100vw)}}
-@keyframes vt-under-out{40%{opacity:0}to{transform:translateX(-28vw);opacity:0}}
-@keyframes vt-under-in{from{transform:translateX(-28vw);opacity:0}60%{opacity:0}}
+.ghost{position:fixed!important;margin:0!important;pointer-events:none}
+.ghost *{animation:none!important;transition:none!important}
 </style>
 <div data-view="set" hidden>
 <div data-sub="root">
@@ -357,11 +338,28 @@ function resetForm(){$("msg").textContent="";editId=null;fill(today(),null,Objec
 function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").textContent="Änderung speichern";$("cancel").hidden=false;$("msg").textContent="";show("add")}
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
 const SUBS={season:"Saisons",prices:"Preise"};
-let vtRun=0;
+let endSlide=null;
+// Nur der Seiteninhalt bewegt sich; Menü und Hintergrund bleiben unberührt
 function slide(dir,fn){
- if(!dir||!document.startViewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches){fn();return}
- const h=document.documentElement,run=++vtRun;h.dataset.vt=dir;h.style.setProperty("--vt-y",-scrollY+"px");
- document.startViewTransition(fn).finished.finally(()=>{if(run===vtRun)delete h.dataset.vt});
+ if(endSlide)endSlide();
+ if(!dir||matchMedia("(prefers-reduced-motion:reduce)").matches){fn();return}
+ const page=document.querySelector("main"),ghost=page.cloneNode(true),r=page.getBoundingClientRect();
+ ghost.querySelectorAll("[name]").forEach(e=>e.removeAttribute("name"));
+ const sel=page.querySelectorAll("select");ghost.querySelectorAll("select").forEach((e,i)=>e.selectedIndex=sel[i].selectedIndex);
+ ghost.querySelectorAll("clipPath,linearGradient,radialGradient").forEach(d=>{const old="url(#"+d.id+")";d.id+="-ghost";ghost.querySelectorAll("*").forEach(e=>{for(const at of ["fill","stroke","clip-path"])if(e.getAttribute(at)===old)e.setAttribute(at,"url(#"+d.id+")")})});
+ ghost.classList.add("ghost");ghost.inert=true;
+ fn();
+ Object.assign(ghost.style,{top:r.top+"px",left:r.left+"px",width:r.width+"px"});
+ page.after(ghost);
+ document.documentElement.style.overflowX="clip";
+ const x=v=>({transform:`translateX(${v})`}),o={duration:380,easing:"cubic-bezier(.32,.72,0,1)",fill:"both"};
+ let out,inn;
+ if(dir==="fwd"){out=[x(0),x("-100vw")];inn=[x("100vw"),x(0)]}
+ else if(dir==="back"){out=[x(0),x("100vw")];inn=[x("-100vw"),x(0)]}
+ else if(dir==="push"){out=[{...x(0),opacity:1},{opacity:0,offset:.4},{...x("-28vw"),opacity:0}];inn=[x("100vw"),x(0)]}
+ else{out=[x(0),x("100vw")];inn=[{...x("-28vw"),opacity:0},{opacity:0,offset:.6},{...x(0),opacity:1}]}
+ const runs=[ghost.animate(out,o),page.animate(inn,o)],end=()=>{if(endSlide!==end)return;endSlide=null;runs.forEach(a=>a.cancel());ghost.remove();document.documentElement.style.overflowX=""};
+ endSlide=end;runs[1].finished.then(end,()=>{});
 }
 function openSub(name){
  document.querySelectorAll("[data-sub]").forEach(d=>d.hidden=d.dataset.sub!==name);
@@ -653,7 +651,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 29.12.2026 21:04 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 29.12.2026 21:21 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
