@@ -124,6 +124,8 @@ label.cell{cursor:pointer}
 #list .swipe::-webkit-scrollbar{display:none}
 #list .main{position:relative;flex:0 0 100%;padding:12px 16px 12px 28px;scroll-snap-align:start}
 #list .stripe{position:absolute;left:12px;top:12px;bottom:12px;width:5px;border-radius:99px}
+.credit{text-align:center;font-size:13px;margin-top:12px}.credit a{color:inherit}
+.wx svg{width:15px;height:15px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .crew{display:flex;align-items:center;gap:4px;margin-top:6px}.crew img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 #list .sum{background:color-mix(in oklch,var(--area) 16%,transparent);color:color-mix(in oklab,var(--area),var(--ink) 35%)}
 #list .info strong{display:block;padding-right:84px}
@@ -219,7 +221,7 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <button type="button" class="cell row-nav" data-go="season"><span class="badge" style="background:oklch(0.57 0.17 45)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><span class="grow">Saisons</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
 <button type="button" class="cell row-nav" data-go="prices"><span class="badge" style="background:oklch(0.57 0.12 165)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="grow">Preise</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
 <!--export-row--></div>
-<div class="foot"><!--logout--></div>
+<div class="foot"><!--logout--><div class="mut credit">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div></div>
 </div>
 <div data-sub="prices" hidden><div class="seg-ctl" role="group" aria-label="Preisart"><button type="button" data-price="year" aria-pressed="true">Jahreskarte</button><button type="button" data-price="day" aria-pressed="false">Tageskarte</button></div><div data-pane="year"><h2>Pro Person in Fr.</h2><div class="group" id="jk"></div></div><div data-pane="day" hidden><h2>Pro Skigebiet in Fr.</h2><div id="rates"></div></div><h2>Preise gelten für die oben gewählte Saison.</h2></div>
 <div data-sub="season" hidden>
@@ -454,6 +456,50 @@ for(const k in PEOPLE){
  const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),n=el("b"),track=el("div",null,"track"),bar=el("i");
  img.src=`avatar-${k}.jpg`;img.alt="";top.append(el("span",PEOPLE[k].n),n);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,bar};
 }
+// Wetter am Skitag (Mittagswert, Open-Meteo); wird auf dem Gerät gemerkt
+const SPOTS={holzegg:[47.031,8.695,1400],brunni:[47.045,8.680,1250],ybrig:[47.012,8.790,1500]};
+let wx={};try{wx=JSON.parse(localStorage.getItem("sk-wx"))||{}}catch(e){}
+const wxAsked=new Set();
+const WX={sun:["sonnig",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>'],
+ part:["teils bewölkt",'<path d="M7 3v1.5M2.5 8H4M3.8 4.8l1 1M10.2 4.8l-1 1M4.7 10.3a3.3 3.3 0 1 1 5.6-3"/><path d="M9 20h8a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 13.5 3.3 3.3 0 0 0 9 20Z"/>'],
+ cloud:["bewölkt",'<path d="M7 18h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.6 11 3.5 3.5 0 0 0 7 18Z"/>'],
+ fog:["Nebel",'<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>'],
+ rain:["Regen",'<path d="M7 14h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.6 7 3.5 3.5 0 0 0 7 14ZM8 17l-1 3M12 17l-1 3M16 17l-1 3"/>'],
+ snow:["Schnee",'<path d="M7 14h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.6 7 3.5 3.5 0 0 0 7 14ZM8 18h.01M12 17h.01M16 18h.01M10 21h.01M14 21h.01"/>']};
+const wxKind=c=>c<2?"sun":c===2?"part":c===3?"cloud":c<50?"fog":(c>=71&&c<=77)||c===85||c===86?"snow":"rain";
+function paintWx(span){
+ const w=wx[span.dataset.wx];if(!w)return;
+ const [name,path]=WX[wxKind(w.c)],t=(Math.round(w.t)||0).toString().replace("-","−");
+ span.innerHTML=` · <svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>${t}°`;
+ span.title=`${name}, mittags`;
+}
+function dayLine(v){
+ const d=el("div",new Date(v.date+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}),"mut"),s=el("span",null,"wx");
+ s.dataset.wx=`${v.area}|${v.date}`;paintWx(s);d.append(s);return d;
+}
+async function loadWeather(rows){
+ const now=today(),ago=n=>new Date(Date.parse(now)-n*864e5).toISOString().slice(0,10),jobs={};
+ for(const v of rows){
+  const key=`${v.area}|${v.date}`;
+  // Junge Werte können sich noch ändern, darum einmal pro Start neu holen
+  if(v.date>now||wxAsked.has(key)||(wx[key]&&v.date<ago(3)))continue;
+  wxAsked.add(key);
+  const host=v.date<ago(80)?"archive-api.open-meteo.com/v1/archive":"api.open-meteo.com/v1/forecast";
+  (jobs[`${v.area}|${host}`]??=[]).push(v.date);
+ }
+ for(const [job,dates] of Object.entries(jobs)){
+  const [area,host]=job.split("|"),[lat,lon,elevation]=SPOTS[area];dates.sort();
+  try{
+   const r=await fetch(`https://${host}?latitude=${lat}&longitude=${lon}&elevation=${elevation}&hourly=temperature_2m,weather_code&timezone=Europe%2FZurich&start_date=${dates[0]}&end_date=${dates.at(-1)}`);
+   if(!r.ok)throw 0;
+   const h=(await r.json()).hourly;
+   for(const d of dates){const i=h.time.indexOf(d+"T12:00"),t=h.temperature_2m[i],c=h.weather_code[i];if(t!=null&&c!=null)wx[`${area}|${d}`]={t,c}}
+   try{localStorage.setItem("sk-wx",JSON.stringify(wx))}catch(e){}
+   document.querySelectorAll("#list .wx").forEach(paintWx);
+  }catch(e){dates.forEach(d=>wxAsked.delete(`${area}|${d}`))}
+ }
+}
+
 function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
@@ -484,7 +530,7 @@ function render(){
   const li=el("li",null,"cell"),stripe=el("span",null,"stripe"),info=el("div",null,"info"),acts=el("div",null,"acts");
   const total=v.people.reduce((s,k)=>s+cost(v,k),0);
   stripe.style.background=AREAS[v.area].c;
-  info.append(el("strong",AREAS[v.area].n),el("div",new Date(v.date+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}),"mut"),crew(v.people));
+  info.append(el("strong",AREAS[v.area].n),dayLine(v),crew(v.people));
   const sure=delId===v.id,e=iconBtn("Bearbeiten",PENCIL),d=sure?el("button","Löschen?","del sure"):iconBtn("Löschen",TRASH,"del");
   e.onclick=()=>startEdit(v);
   d.onclick=async()=>{if(delId!==v.id){delId=v.id;render();return}delId=null;try{await db.doc("visits/"+v.id).delete();if(editId===v.id)resetForm()}catch(x){$("status").textContent="Löschen fehlgeschlagen.";render()}};
@@ -499,6 +545,7 @@ function render(){
  for(const [m,li] of items){if(m!==month){month=m;ul=el("ul",null,"group");months.push(el("h2",new Date(m+"-15T12:00").toLocaleDateString("de-CH",{month:"long",year:"numeric"})),ul)}ul.append(li)}
  if(!items.length){ul=el("ul",null,"group");ul.append(el("li",loaded?"Noch keine Skitage in dieser Saison.":"Noch nicht geladen.","cell mut"));months.push(ul)}
  $("list").replaceChildren(...months);
+ loadWeather(listed);
  // Offene Zeile (Rückfrage beim Löschen) nach dem Neuzeichnen offen lassen
  const open=delId&&[...document.querySelectorAll("#list .swipe")].find(s=>s.dataset.id===delId);if(open)open.scrollLeft=999;
 }

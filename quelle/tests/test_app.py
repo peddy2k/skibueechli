@@ -40,6 +40,10 @@ with sync_playwright() as p:
     seite.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(body=STUB, **JS))
     seite.route("**/config.js", lambda r: r.fulfill(body='window.CONFIG={url:"x",key:"y"}', **JS))
     seite.clock.set_fixed_time("2026-12-29T12:00:00")
+    def wetter(r):
+        tage = ["2026-12-20T12:00", "2026-12-27T12:00"]
+        r.fulfill(json={"hourly": {"time": tage, "temperature_2m": [-4.2, 1.0], "weather_code": [0, 73]}}, headers={"Access-Control-Allow-Origin": "*"})
+    seite.route("https://*.open-meteo.com/**", wetter)
     server_tage = lambda: seite.evaluate("JSON.parse(localStorage.srv||'{\"visits\":[]}').visits.length")
 
     def oeffnen():
@@ -69,6 +73,11 @@ with sync_playwright() as p:
     expect(seite.locator("#status")).to_have_text("")
     assert server_tage() == 2
     print("Offline: ok")
+
+    expect(seite.locator("#list .wx").first).to_contain_text("1°")
+    expect(seite.locator("#list .wx").last).to_contain_text("−4°")
+    print("Wetter: ok")
+    seite.screenshot(path=os.environ.get("BILD", os.devnull + ".png")) if os.environ.get("BILD") else None
 
     seite.locator("#list .swipe").first.evaluate("e=>e.scrollTo(999,0)")
     seite.locator("#list [aria-label=Löschen]").first.click()
