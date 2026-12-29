@@ -1,0 +1,84 @@
+"""Prüft Erfassen, Löschen und Offline-Betrieb mit einer nachgebauten Datenbank.
+Lokal: pip install playwright && playwright install chromium && python quelle/tests/test_app.py"""
+import functools, http.server, os, re, subprocess, sys, threading
+from playwright.sync_api import sync_playwright, expect
+
+WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+# Die hochgeladene index.html muss zu quelle/app.html passen
+def ohne_version(t):
+    return re.sub(r"Version \d\d\.\d\d\.\d{4} \d\d:\d\d", "Version", t)
+index = os.path.join(WURZEL, "index.html")
+alt = open(index, encoding="utf-8").read()
+subprocess.run([sys.executable, os.path.join(WURZEL, "quelle", "build.py")], check=True)
+neu = open(index, encoding="utf-8").read()
+open(index, "w", encoding="utf-8").write(alt)
+assert ohne_version(alt) == ohne_version(neu), "index.html ist nicht aus quelle/app.html gebaut"
+
+class Leise(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Leise, directory=WURZEL))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+
+# Nachgebaute Datenbank im localStorage; localStorage.off simuliert fehlenden Empfang
+STUB = """
+const get=()=>JSON.parse(localStorage.srv||'{"visits":[],"passes":[{"season":"2026-27","mami":807,"daedi":807,"nina":410}]}');
+window.supabase={createClient:()=>({auth:{getSession:async()=>localStorage.off?{data:{session:null},error:{message:"fetch"}}:{data:{session:1}},signInWithPassword:async()=>({}),signOut:async()=>{}},
+from:t=>{let op="s",d,id;const q={select(){return q},upsert(x){op="p";d=x;return q},delete(){op="d";return q},eq(_,v){id=v;return q},
+then(ok,no){const T=get();let data=[d];if(localStorage.off)return Promise.resolve({data:null,error:{message:"Failed to fetch"},status:0}).then(ok,no);
+const k=t==="passes"?"season":"id";if(op==="s")data=T[t];if(op==="p")T[t]=T[t].filter(r=>r[k]!==d[k]).concat(d);if(op==="d")T[t]=T[t].filter(r=>r[k]!==id);
+localStorage.srv=JSON.stringify(T);return Promise.resolve({data,status:200}).then(ok,no)}};return q}})};
+"""
+JS = {"content_type": "text/javascript", "headers": {"Access-Control-Allow-Origin": "*"}}
+
+with sync_playwright() as p:
+    seite = p.chromium.launch().new_context(viewport={"width": 390, "height": 844}, service_workers="block").new_page()
+    fehler = []
+    seite.on("pageerror", lambda e: fehler.append(str(e)))
+    seite.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(body=STUB, **JS))
+    seite.route("**/config.js", lambda r: r.fulfill(body='window.CONFIG={url:"x",key:"y"}', **JS))
+    seite.clock.set_fixed_time("2026-12-29T12:00:00")
+    server_tage = lambda: seite.evaluate("JSON.parse(localStorage.srv||'{\"visits\":[]}').visits.length")
+
+    def oeffnen():
+        seite.goto(f"http://127.0.0.1:{server.server_port}/")
+        expect(seite.locator("#save")).to_be_enabled()
+
+    def erfassen(gebiet, datum):
+        seite.click("[data-tab=add]")
+        seite.fill("#date", datum)
+        seite.check(f"input[value={gebiet}]")
+        seite.click("#save")
+
+    oeffnen()
+    erfassen("holzegg", "2026-12-20")
+    expect(seite.locator("#msg")).to_have_text("Gespeichert")
+    assert server_tage() == 1
+    print("Erfassen: ok")
+
+    seite.evaluate("localStorage.off=1")
+    erfassen("brunni", "2026-12-27")
+    expect(seite.locator("#status")).to_contain_text("wartet auf Empfang")
+    oeffnen()
+    seite.click("[data-tab=list]")
+    expect(seite.locator("#list li")).to_have_count(2)
+    assert server_tage() == 1
+    seite.evaluate("delete localStorage.off;dispatchEvent(new Event('online'))")
+    expect(seite.locator("#status")).to_have_text("")
+    assert server_tage() == 2
+    print("Offline: ok")
+
+    seite.locator("#list .swipe").first.evaluate("e=>e.scrollTo(999,0)")
+    seite.locator("#list [aria-label=Löschen]").first.click()
+    seite.locator("#list button", has_text="schen?").click()
+    expect(seite.locator("#list li")).to_have_count(1)
+    assert server_tage() == 1
+    print("Löschen: ok")
+
+    for tab in ["pass", "stats", "set", "add"]:
+        seite.click(f"[data-tab={tab}]")
+    assert not fehler, fehler
+    print("Keine Skriptfehler")
+server.shutdown()
