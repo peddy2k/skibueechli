@@ -61,6 +61,10 @@ with sync_playwright() as p:
     expect(seite.locator("#msg")).to_have_text("Gespeichert")
     assert server_tage() == 1
     print("Erfassen: ok")
+    if os.environ.get("BILD"):
+        seite.wait_for_timeout(900); seite.screenshot(path="/tmp/schnee.png")
+    expect(seite.locator(".snowfall")).to_have_count(0)
+    print("Schnee: ok")
 
     seite.evaluate("localStorage.off=1")
     erfassen("brunni", "2026-12-27")
