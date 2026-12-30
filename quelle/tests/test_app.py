@@ -77,7 +77,6 @@ with sync_playwright() as p:
     expect(seite.locator("#list .wx").first).to_contain_text("1°")
     expect(seite.locator("#list .wx").last).to_contain_text("−4°")
     print("Wetter: ok")
-    seite.screenshot(path=os.environ.get("BILD", os.devnull + ".png")) if os.environ.get("BILD") else None
 
     seite.locator("#list .swipe").first.evaluate("e=>e.scrollTo(999,0)")
     seite.locator("#list [aria-label=Löschen]").first.click()
@@ -85,6 +84,23 @@ with sync_playwright() as p:
     expect(seite.locator("#list li")).to_have_count(1)
     assert server_tage() == 1
     print("Löschen: ok")
+
+    seite.evaluate("""const d=JSON.parse(localStorage.srv);d.passes.push({season:'2025-26',mami:1,daedi:1,nina:1});localStorage.srv=JSON.stringify(d)""")
+    oeffnen()
+    expect(seite.locator("header select")).to_have_count(0)
+    seite.click("[data-tab=set]")
+    seite.click("[data-go=season]")
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    seite.locator("#seasonList button", has_text="2025/26").click()
+    expect(seite.locator("#seasonList [aria-pressed=true]")).to_have_text("2025/26")
+    if os.environ.get("BILD"):
+        seite.wait_for_timeout(1800); seite.screenshot(path="/tmp/saisons.png")
+    seite.click("[data-tab=list]")
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    expect(seite.locator("#seasonHint")).to_have_text("Saison 2025/26")
+    if os.environ.get("BILD"):
+        seite.wait_for_timeout(800); seite.screenshot(path="/tmp/hinweis.png")
+    print("Saisonwahl: ok")
 
     for tab in ["pass", "stats", "set", "add"]:
         seite.click(f"[data-tab={tab}]")

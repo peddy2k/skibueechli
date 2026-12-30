@@ -30,7 +30,7 @@ input,select,button{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 main{max-width:600px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 header{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:16px}
 h1{font-size:34px;letter-spacing:-.02em;margin:0}
-.pill{border:0;border-radius:99px;padding:8px 12px;min-height:44px;color:var(--acc);font-weight:600}
+#seasonHint{font-size:13px;font-weight:600;color:var(--mut);background:var(--card);border-radius:99px;padding:6px 12px;white-space:nowrap}
 h2{font-size:13px;font-weight:600;color:var(--mut);margin:22px 16px 8px}
 .group{background:var(--card);box-shadow:inset 0 1px 0 var(--hi);border-radius:var(--radius);overflow:hidden;border:0;padding:0;margin:0;min-width:0}
 .cell{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 16px;position:relative}
@@ -128,6 +128,7 @@ label.cell{cursor:pointer}
 .wx svg{width:15px;height:15px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .crew{display:flex;align-items:center;gap:4px;margin-top:6px}.crew img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 #list .sum{background:color-mix(in oklch,var(--area) 16%,transparent);color:color-mix(in oklab,var(--area),var(--ink) 35%)}
+#list li.cell.mut{padding:14px 16px}
 #list .info strong{display:block;padding-right:84px}
 #list .info{flex:1;min-width:0}
 #list .acts{display:flex;align-items:center;gap:6px;flex:none;padding-right:12px;scroll-snap-align:end}
@@ -137,6 +138,7 @@ label.cell{cursor:pointer}
 #list button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 /* ---- Einstellungen ---- */
 [data-sub=root]:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.season-row{width:100%;text-align:left}.season-row[aria-pressed=true]::after{content:"✓";color:var(--acc);font-weight:700;font-size:20px}
 .row-nav{width:100%;text-align:left;justify-content:flex-start;min-height:60px}
 .row-nav~.row-nav::before{left:62px}
 .seg-ctl{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;background:var(--card);margin-bottom:8px}
@@ -165,13 +167,12 @@ body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:10
 html::after{content:"";position:fixed;z-index:4;pointer-events:none;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) * 1.3);background:linear-gradient(oklch(0.5 0.13 252) 0,oklch(0.55 0.13 250 / .75) 55%,transparent)}
 html.scrolled::after{height:calc(env(safe-area-inset-top) + 14px);background:oklch(0.36 0.08 255 / .55);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 body::after{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:45vh;background:radial-gradient(90% 80% at 90% 100%,oklch(0.75 0.13 195 / .22),transparent 70%),radial-gradient(80% 70% at 0% 100%,oklch(0.7 0.14 295 / .18),transparent 70%)}
-nav,.pill,#logout,#newSeason,#delSeason,#cancel{background:var(--g-fill);-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow);border:0;isolation:isolate}
-nav,.pill,#logout,#newSeason,#delSeason,#cancel{position:relative}
+nav,#logout,#newSeason,#delSeason,#cancel{background:var(--g-fill);-webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);box-shadow:var(--g-shadow);border:0;isolation:isolate}
+nav,#logout,#newSeason,#delSeason,#cancel{position:relative}
 /* Lichtkante: hell an den diagonalen Ecken */
 nav::before,#logout::before,#newSeason::before,#delSeason::before,#cancel::before,#save::before,.lens::before{content:"";position:absolute;inset:0;border:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--g-rim),var(--g-rim2) 30%,var(--g-edge) 50%,var(--g-rim2) 70%,var(--g-rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.pill{box-shadow:var(--g-shadow),inset 0 1px 0 var(--g-rim),inset 0 0 0 1px var(--g-edge)}
-#logout:active,#newSeason:active,#delSeason:active,#cancel:active,#save:active,.pill:active{scale:1.04}
-#logout,#newSeason,#delSeason,#cancel,#save,.pill{transition:scale .35s cubic-bezier(.3,1.6,.5,1)}
+#logout:active,#newSeason:active,#delSeason:active,#cancel:active,#save:active{scale:1.04}
+#logout,#newSeason,#delSeason,#cancel,#save{transition:scale .35s cubic-bezier(.3,1.6,.5,1)}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 16px));display:flex;padding:5px;--r:32px;border-radius:var(--r);touch-action:none;-webkit-user-select:none;user-select:none}
 nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:calc(var(--r) - 5px);font-size:11px;font-weight:600}
 nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
@@ -180,7 +181,7 @@ nav.drag .lens{scale:1.14 1.22;background:rgb(255 255 255 / .12);box-shadow:0 10
 nav button[aria-current=page]{color:var(--acc)}
 nav button svg{transition:scale .35s cubic-bezier(.3,1.7,.5,1)}
 nav button[aria-current=page] svg{scale:1.1}
-@media (prefers-reduced-transparency:reduce){nav,.pill,#logout,#newSeason,#delSeason,#cancel{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){nav,#logout,#newSeason,#delSeason,#cancel{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* ---- Dialog ---- */
 dialog{width:min(340px,calc(100% - 48px));border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);background:var(--card);color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),var(--shadow);text-align:center}
 dialog::backdrop{background:rgb(0 0 0 / .4)}
@@ -195,7 +196,7 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <script>try{if(sessionStorage.getItem("tab"))document.getElementById("splash").remove()}catch(e){}</script>
 <main>
 <button type="button" id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Einstellungen</button>
-<header><h1 id="title">Erfassen</h1><select id="season" class="pill" aria-label="Saison"></select></header>
+<header><h1 id="title">Erfassen</h1><span id="seasonHint" hidden></span></header>
 <div id="status" role="status">Verbinde …</div>
 <div data-view="add">
 <form id="form">
@@ -218,16 +219,17 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <div data-view="set" hidden>
 <div data-sub="root">
 <div class="group">
-<button type="button" class="cell row-nav" data-go="season"><span class="badge" style="background:oklch(0.57 0.17 45)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><span class="grow">Saisons</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+<button type="button" class="cell row-nav" data-go="season"><span class="badge" style="background:oklch(0.57 0.17 45)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><span class="grow">Saisons</span><span class="mut" id="seasonNow"></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
 <button type="button" class="cell row-nav" data-go="prices"><span class="badge" style="background:oklch(0.57 0.12 165)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="grow">Preise</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
 <!--export-row--></div>
 <div class="foot"><!--logout--></div>
 </div>
 <div data-sub="prices" hidden><div class="seg-ctl" role="group" aria-label="Preisart"><button type="button" data-price="year" aria-pressed="true">Jahreskarte</button><button type="button" data-price="day" aria-pressed="false">Tageskarte</button></div><div data-pane="year"><h2>Pro Person in Fr.</h2><div class="group" id="jk"></div></div><div data-pane="day" hidden><h2>Pro Skigebiet in Fr.</h2><div id="rates"></div></div><h2>Preise gelten für die oben gewählte Saison.</h2></div>
 <div data-sub="season" hidden>
+<div class="group" id="seasonList"></div>
 <h2>Neue Saison, Preise werden übernommen</h2>
 <button type="button" class="big" id="newSeason" disabled></button>
-<h2>Oben gewählte Saison mit allen Skitagen entfernen</h2>
+<h2>Gewählte Saison mit allen Skitagen entfernen</h2>
 <button type="button" class="big" id="delSeason" disabled></button>
 </div>
 </div>
@@ -330,7 +332,7 @@ function show(t){
  const k=Object.keys(TITLES),d=k.indexOf(t)-k.indexOf(tab);
  const dir=document.querySelector("nav").classList.contains("drag")?"":d?(d>0?"fwd":"back"):t==="set"&&!$("back").hidden?"pop":"";
  tab=t;document.querySelector("nav").style.setProperty("--i",k.indexOf(t));
- slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
+ slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");hint();if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(only){only=null;render()}show(b.dataset.tab)});
 let swipeFrom=null;
 addEventListener("touchstart",e=>{
@@ -500,10 +502,14 @@ async function loadWeather(rows){
  }
 }
 
+// Hinweis nur, wenn nicht die laufende Saison angezeigt wird
+function hint(){$("seasonHint").hidden=season===seasonOf(today())||tab==="add"||tab==="set"}
 function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
- $("season").replaceChildren(...seasons.map(s=>{const o=el("option",label(s));o.value=s;return o}));$("season").value=season;
+ $("seasonList").replaceChildren(...seasons.map(s=>{const b=el("button",label(s),"cell season-row");b.type="button";b.setAttribute("aria-pressed",s===season);b.onclick=()=>{season=s;delId=null;render()};return b}));
+ $("seasonNow").textContent=label(season);
+ $("seasonHint").textContent="Saison "+label(season);hint();
  $("delSeason").textContent=`Saison ${label(season)} löschen`;
  const nx=nextSeason(seasons[0]);$("newSeason").textContent=armed?`Saison ${label(nx)} wirklich erstellen?`:`Neue Saison ${label(nx)} erstellen`;
  const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
@@ -586,7 +592,6 @@ function pie(rows){
 
 let dupOk="";
 $("form").addEventListener("change",()=>{if(!dupOk)return;dupOk="";$("msg").textContent="";$("saveTxt").textContent=editId?"Änderung speichern":"Speichern"});
-$("season").onchange=e=>{season=e.target.value;delId=null;render()};
 $("form").onsubmit=async e=>{
  e.preventDefault();if(!db||busy)return;
  const data={date:$("date").value,area:checked("area")[0],people:checked("who")};
