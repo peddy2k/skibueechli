@@ -87,9 +87,8 @@ label.cell{cursor:pointer}
 [data-view=pass] .bar i{animation:load 1s .15s cubic-bezier(.3,.8,.3,1) backwards;transition:width .6s}
 @keyframes load{from{width:0}}
 @media (prefers-reduced-motion:reduce){[data-view=pass] .bar i{animation:none!important}}
-#pct{position:relative;overflow:hidden;isolation:isolate;padding:20px 16px;margin-bottom:14px;text-align:center}
-#pct b{display:block;font-size:56px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.hill{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.hill-bg{fill:var(--fill)}#hillFill{fill:var(--acc);opacity:.55}#pct.full #hillFill{fill:var(--good)}
+#pct{overflow:hidden;padding:0;margin-bottom:14px}#pct svg{display:block;width:100%;height:auto}
+#pctNum{font-size:40px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;fill:#fff}#pctText{font-size:13px;fill:#d5d2f0}
 #stats .ph{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px}
 #stats .ph>div{flex:1;min-width:0;text-align:left}#stats .ph strong,#stats .ph .mut{display:block}#stats .ph .mut{white-space:pre-line}
 #stats .av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}
@@ -209,7 +208,7 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 </form>
 </div>
 <div data-view="pass" hidden>
-<div class="group" id="pct"><svg class="hill" viewBox="0 0 358 124" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="hillClip"><path d="M0 124 60 70 95 92 180 14 245 78 285 55 358 124Z"/></clipPath></defs><g clip-path="url(#hillClip)"><rect class="hill-bg" width="358" height="124"/><rect id="hillFill" y="124" width="358" height="124"/></g></svg><b id="pctNum">–</b><span class="mut" id="pctText"></span></div>
+<div class="group" id="pct"><svg viewBox="0 0 358 126" role="img" aria-labelledby="pctNum pctText"><defs><linearGradient id="skiNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1030"/><stop offset=".65" stop-color="#2c2560"/><stop offset="1" stop-color="#8a4a63"/></linearGradient><g id="skiHut"><rect x="-16" y="-20" width="32" height="20" rx="2" fill="#5a4a78"/><path d="M-22 -17 0 -36 22 -17Z" fill="#2b2450"/><path d="M-11 -26.5 0 -36 11 -26.5 6 -28 0 -25 -6 -28Z" fill="#fff"/><rect x="-11" y="-14" width="8" height="8" rx="1" fill="#ffd86b"/><rect x="3" y="-13" width="8" height="13" rx="1.5" fill="#2b2450"/></g></defs><rect width="358" height="126" fill="url(#skiNight)"/><g fill="#fff"><circle cx="135" cy="20" r="1.2"/><circle cx="182" cy="36" r="0.9"/><circle cx="232" cy="14" r="1.1"/><circle cx="278" cy="70" r="0.8"/><circle cx="160" cy="60" r="0.8"/><circle cx="208" cy="8" r="0.7"/><circle cx="348" cy="82" r="0.9"/></g><circle cx="256" cy="20" r="9" fill="#f6edd0"/><circle cx="260" cy="17" r="8" fill="#171a44"/><path d="M0 126V96L70 78 120 98 200 62 250 90 310 44 358 50V126Z" fill="#463a78"/><path d="M0 126V106C60 100 100 118 180 112S270 90 300 50C320 43 345 46 358 52V126Z" fill="#c9cbee"/><path d="M62.2 108 68 92 73.8 108Z" fill="#2f2b66"/><path d="M145.3 114 150 101 154.7 114Z" fill="#2f2b66"/><path d="M156.2 115 163 96 169.8 115Z" fill="#2f2b66"/><path d="M257.0 101 262 87 267.0 101Z" fill="#2f2b66"/><path d="M339.9 57 346 40 352.1 57Z" fill="#2f2b66"/><path d="M71.4 111 80 87 88.6 111Z" fill="#1b1b45"/><path d="M87.9 113 94 96 100.1 113Z" fill="#1b1b45"/><path d="M166.6 118 176 92 185.4 118Z" fill="#1b1b45"/><path d="M263.7 103 272 80 280.3 103Z" fill="#1b1b45"/><path d="M279.2 89 285 73 290.8 89Z" fill="#1b1b45"/><path d="M347.1 63 355 41 362.9 63Z" fill="#1b1b45"/><path d="M0.8 120 8 100 15.2 120Z" fill="#1b1b45"/><path d="M42 86 314 32" stroke="#c9c6e8" stroke-width="1.6"/><use href="#skiHut" x="30" y="106"/><use href="#skiHut" x="324" y="48"/><g id="cabin" transform="translate(42 86)"><circle r="3.5" fill="#c9c6e8"/><path d="M0 0V12" stroke="#c9c6e8" stroke-width="2.5"/><rect x="-17" y="11" width="34" height="27" rx="10" fill="#e8663c"/><rect x="-12" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/><rect x="1.5" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/></g><text id="pctNum" x="18" y="46">–</text><text id="pctText" x="20" y="65"></text></svg></div>
 <div id="stats"></div>
 </div>
 <div data-view="stats" hidden>
@@ -448,7 +447,7 @@ function crew(people){const d=el("div",null,"crew mut");for(const k of people){c
 // Prozentanzeige: Zahl zählt hoch, Berg füllt sich
 let heroPct=null,heroFrame=0;
 function showPct(v){cancelAnimationFrame(heroFrame);paintPct(v)}
-function paintPct(v){const n=v===null?0:Math.min(v,100);$("pctNum").textContent=v===null?"–":v+" %";$("hillFill").setAttribute("y",124-110*n/100-(n>=100?14:0));$("pct").classList.toggle("full",n>=100)}
+function paintPct(v){const n=v===null?0:Math.min(v,100);$("pctNum").textContent=v===null?"–":v+" %";$("cabin").setAttribute("transform",`translate(${42+2.72*n} ${86-.54*n})`);$("pct").classList.toggle("full",n>=100)}
 function countPct(){if(heroPct===null||matchMedia("(prefers-reduced-motion:reduce)").matches)return showPct(heroPct);
  cancelAnimationFrame(heroFrame);const to=heroPct,t0=performance.now();paintPct(0);
  const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1100));paintPct(Math.round(to*(1-(1-p)**3)));if(p<1)heroFrame=requestAnimationFrame(step)};heroFrame=requestAnimationFrame(step)}
@@ -538,7 +537,7 @@ function render(){
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
  heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
- $("pctText").textContent=allSet?"der Jahreskarten herausgefahren":"Jahreskartenpreise in den Einstellungen erfassen";
+ $("pctText").textContent=allSet?"herausgefahren":"Preise fehlen";
  const days=k=>rows.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
  for(const k in pp){pp[k].n.textContent=days(k);pp[k].bar.style.width=days(k)/most*100+"%"}
  pie(rows);celebrate();
