@@ -246,7 +246,7 @@ html,body{overscroll-behavior-y:contain}
 <div data-view="set" hidden>
 <div data-sub="root">
 <div class="group">
-<button type="button" class="cell row-nav" data-go="season"><span class="badge" style="background:oklch(0.57 0.17 45)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><span class="grow">Saisons</span><span class="mut" id="seasonNow"></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
+<button type="button" class="cell row-nav" data-go="season"><span class="badge" style="background:oklch(0.57 0.17 45)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span><span class="grow">Saison</span><span class="mut" id="seasonNow"></span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
 <button type="button" class="cell row-nav" data-go="prices"><span class="badge" style="background:oklch(0.57 0.12 165)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="grow">Preise</span><span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button>
 <button type="button" class="cell row-nav" id="export"><span class="badge" style="background:oklch(0.55 0.17 300)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span><span class="grow">Export</span></button></div>
 <div class="foot"><div class="mut" id="exportMsg" role="status"></div><div class="mut" id="about"></div><div class="mut credit">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div><button type="button" class="big" id="logout">Abmelden</button></div>
@@ -321,7 +321,7 @@ function fill(date,area,who){$("date").value=date;document.querySelectorAll("[na
 function resetForm(){$("msg").textContent="";editId=null;fill(today(),null,Object.keys(PEOPLE));$("saveTxt").textContent="Speichern";$("cancel").hidden=true}
 function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").textContent="Änderung speichern";$("cancel").hidden=false;$("msg").textContent="";show("add")}
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
-const SUBS={season:"Saisons",prices:"Preise"};
+const SUBS={season:"Saison",prices:"Preise"};
 let endSlide=null;
 // Nur der Seiteninhalt bewegt sich; Menü und Hintergrund bleiben unberührt
 function slide(dir,fn){
@@ -690,7 +690,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 30.12.2026 15:26 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 30.12.2026 15:41 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
