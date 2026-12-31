@@ -651,12 +651,12 @@ function pie(rows){
  svgEl(peaks,"rect",{width:360,height:250,fill:"url(#peakSky)"});
  for(let i=0;i<22;i++)svgEl(peaks,"circle",{cx:(i*i*53+i*29+80)%360,cy:6+(i*i*17+i*41)%96,r:i%5?.8:1.3,fill:"#fff",opacity:.35+i%4*.15});
  svgEl(peaks,"circle",{cx:320,cy:30,r:12,fill:"#f6edd0"});svgEl(peaks,"circle",{cx:326,cy:26,r:11,fill:"#121540"});
- const base=200,tone={holzegg:"#3d4f96",brunni:"#a8577a",ybrig:"#2f6a78"};
+ const base=200;
  // Niedrige Berge zuerst, damit der Favorit vorne steht
  keys.map((k,i)=>({k,x:68+i*112,c:count[i]})).sort((p,q)=>p.c-q.c).forEach(({k,x,c},i)=>{
   const ht=c?40+94*c/max:26,top=base-ht,fav=c&&c===max,g=svgEl(peaks,"g",{class:"peak",style:`animation-delay:${i*.12}s`});
   if(fav)for(const [r,opacity] of [[44,.12],[26,.18]])svgEl(g,"circle",{cx:x,cy:top,r,fill:"#ffd86b",opacity});
-  svgEl(g,"path",{d:`M${x-112} ${base}L${x-44} ${top+ht*.45}L${x-26} ${top+ht*.5}L${x} ${top}L${x+34} ${top+ht*.42}L${x+52} ${top+ht*.4}L${x+112} ${base}Z`,fill:tone[k]});
+  svgEl(g,"path",{d:`M${x-112} ${base}L${x-44} ${top+ht*.45}L${x-26} ${top+ht*.5}L${x} ${top}L${x+34} ${top+ht*.42}L${x+52} ${top+ht*.4}L${x+112} ${base}Z`,style:`fill:${AREAS[k].c}`});
   svgEl(g,"path",{d:`M${x} ${top}l15 ${ht*.18}l-8 -2l-7 6l-7 -7l-7 6Z`,fill:"#fff"});
   if(fav){const f=svgEl(peaks,"g",{class:"flag"});svgEl(f,"path",{d:`M${x} ${top+2}v-22`,stroke:"#e8e6fa","stroke-width":2,"stroke-linecap":"round"});svgEl(f,"path",{d:`M${x+1} ${top-20}l17 6-17 6Z`,fill:"#e24b4a"})}
  });
@@ -739,7 +739,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 31.12.2026 17:42 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 31.12.2026 19:08 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
