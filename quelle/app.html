@@ -76,6 +76,18 @@ label.cell{cursor:pointer}
 .swap svg:last-child,.done .swap svg:first-child{opacity:0;filter:blur(4px);transform:scale(.8)}
 .done .swap svg:last-child{opacity:1;filter:none;transform:none}
 @media (prefers-reduced-motion:reduce){.swap svg{filter:none!important;transform:none!important;transition:opacity .2s!important}}
+#days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#days>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;border-radius:var(--radius);background:var(--card);box-shadow:inset 0 1px 0 var(--hi);font-weight:600;cursor:pointer;transition:scale .2s}
+#days>:active{scale:.96}
+#days small{font-size:12px;font-weight:400;opacity:.75}
+#days>.on{background:var(--acc);color:var(--on)}
+#days input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+#days>:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+#dock{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:calc(96px + env(safe-area-inset-bottom));width:min(568px,calc(100% - 32px));display:flex;flex-direction:column;align-items:stretch;gap:8px;pointer-events:none}
+#dock>*{pointer-events:auto;margin:0}
+#dock #msg{align-self:center;background:var(--card);border-radius:18px;padding:6px 14px;box-shadow:var(--g-shadow)}
+#dock #msg:empty{display:none}
+[data-view=add]{padding-bottom:140px}
 /* ---- Bilanz ---- */
 .p{padding:14px 16px;margin-bottom:14px}
 .p label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
@@ -200,11 +212,10 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <div id="status" role="status">Verbinde …</div>
 <div data-view="add">
 <form id="form">
-<div class="group"><label class="cell">Datum <input type="date" id="date" required></label></div>
+<div id="days"><button type="button" data-day="0">Heute<small></small></button><button type="button" data-day="1">Gestern<small></small></button><label id="otherDay">Anderes<small></small><input type="date" id="date" aria-label="Anderes Datum" required></label></div>
 <h2>Skigebiet</h2><fieldset><div class="group" id="areas"></div></fieldset>
 <h2>Wer war dabei?</h2><fieldset><div class="group" id="people"></div></fieldset>
-<button class="big" id="save" disabled><span class="swap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span id="saveTxt">Speichern</span></button><button type="button" class="big" id="cancel" hidden>Abbrechen</button>
-<div class="mut" id="msg" role="status"></div>
+
 </form>
 </div>
 <div data-view="pass" hidden>
@@ -239,6 +250,7 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <h2 id="count"></h2>
 </div>
 </main>
+<div id="dock"><div class="mut" id="msg" role="status"></div><button class="big" id="save" form="form" disabled><span class="swap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span id="saveTxt">Speichern</span></button><button type="button" class="big" id="cancel" hidden>Abbrechen</button></div>
 <dialog id="delDialog" aria-labelledby="delTitle">
 <h3 id="delTitle"></h3><p id="delText" class="mut"></p>
 <div><button type="button" id="delNo" autofocus>Abbrechen</button><button type="button" id="delYes">Löschen</button></div>
@@ -252,7 +264,7 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <button type="button" data-tab="set"><svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Einstellungen</button>
 </nav>
 <script>
-const AREAS={holzegg:{n:"Holzegg",c:"var(--c1)",kid:31,ad:49},brunni:{n:"Brunni-Haggenegg",c:"var(--c2)",kid:28,ad:41},ybrig:{n:"Hoch-Ybrig",c:"var(--c3)",kid:35,ad:62}};
+const AREAS={holzegg:{n:"Holzegg",c:"var(--c1)",kid:31,ad:49},brunni:{n:"Brunni-Haggenegg",kurz:"Brunni",c:"var(--c2)",kid:28,ad:41},ybrig:{n:"Hoch-Ybrig",c:"var(--c3)",kid:35,ad:62}};
 const PEOPLE={mami:{n:"Mami",t:"ad"},daedi:{n:"Dädi",t:"ad"},nina:{n:"Nina",t:"kid"}};
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -288,8 +300,25 @@ const cost=(v,k)=>price(seasonOf(v.date),v.area,PEOPLE[k].t);
 $("date").value=today();
 document.querySelectorAll("[name=who]").forEach(i=>i.checked=true);
 const checked=name=>[...document.querySelectorAll(`[name=${name}]:checked`)].map(i=>i.value);
-function fill(date,area,who){$("date").value=date;document.querySelectorAll("[name=area]").forEach(i=>i.checked=i.value===area);document.querySelectorAll("[name=who]").forEach(i=>i.checked=who.includes(i.value))}
-function resetForm(){$("msg").textContent="";editId=null;fill(today(),null,Object.keys(PEOPLE));$("saveTxt").textContent="Speichern";$("cancel").hidden=true}
+// Datum-Chips und Knopftext folgen dem Formular
+function syncForm(){
+ const v=$("date").value,now=today(),prev=new Date(Date.parse(now)-864e5).toISOString().slice(0,10),short=d=>d.slice(8)+"."+d.slice(5,7)+".";
+ const [h,g,o]=$("days").children,other=v!==now&&v!==prev;
+ h.querySelector("small").textContent=short(now);g.querySelector("small").textContent=short(prev);
+ o.querySelector("small").textContent=other&&v?short(v)+v.slice(0,4):"Datum wählen";
+ [v===now,v===prev,other].forEach((on,i)=>$("days").children[i].classList.toggle("on",on));
+ h.setAttribute("aria-pressed",v===now);g.setAttribute("aria-pressed",v===prev);
+}
+function saveLabel(){
+ if(editId)return "Änderung speichern";
+ const a=checked("area")[0],n=checked("who").length;
+ return a&&n?`${AREAS[a].kurz||AREAS[a].n} · ${n} ${n===1?"Person":"Personen"} speichern`:"Speichern";
+}
+document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{$("date").value=new Date(Date.parse(today())-b.dataset.day*864e5).toISOString().slice(0,10);$("date").dispatchEvent(new Event("change",{bubbles:true}))});
+$("date").onclick=()=>{try{$("date").showPicker()}catch(e){}};
+$("date").addEventListener("change",()=>{if(!$("date").value)$("date").value=today();syncForm()});
+function fill(date,area,who){$("date").value=date;document.querySelectorAll("[name=area]").forEach(i=>i.checked=i.value===area);document.querySelectorAll("[name=who]").forEach(i=>i.checked=who.includes(i.value));syncForm()}
+function resetForm(){$("msg").textContent="";editId=null;fill(today(),null,Object.keys(PEOPLE));$("saveTxt").textContent=saveLabel();$("cancel").hidden=true}
 function startEdit(v){editId=v.id;fill(v.date,v.area,v.people);$("saveTxt").textContent="Änderung speichern";$("cancel").hidden=false;$("msg").textContent="";show("add")}
 $("cancel").onclick=()=>{resetForm();$("msg").textContent="";show("list")};
 const SUBS={season:"Saison",prices:"Preise"};
@@ -332,7 +361,7 @@ function show(t){
  const k=Object.keys(TITLES),d=k.indexOf(t)-k.indexOf(tab);
  const dir=document.querySelector("nav").classList.contains("drag")?"":d?(d>0?"fwd":"back"):t==="set"&&!$("back").hidden?"pop":"";
  tab=t;document.querySelector("nav").style.setProperty("--i",k.indexOf(t));
- slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");hint();if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
+ slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");hint();if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);$("dock").hidden=t!=="add";document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(only){only=null;render()}show(b.dataset.tab)});
 let swipeFrom=null;
 addEventListener("touchstart",e=>{
@@ -515,6 +544,7 @@ function snow(){
  }
 }
 function render(){
+ syncForm();
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
  $("seasonList").replaceChildren(...seasons.map(s=>{const b=el("button",label(s),"cell season-row");b.type="button";b.setAttribute("aria-pressed",s===season);b.onclick=()=>{season=s;delId=null;render()};return b}));
@@ -597,7 +627,7 @@ function pie(rows){
 }
 
 let dupOk="";
-$("form").addEventListener("change",()=>{if(!dupOk)return;dupOk="";$("msg").textContent="";$("saveTxt").textContent=editId?"Änderung speichern":"Speichern"});
+$("form").addEventListener("change",()=>{if(dupOk){dupOk="";$("msg").textContent=""}$("saveTxt").textContent=saveLabel()});
 $("form").onsubmit=async e=>{
  e.preventDefault();if(!db||busy)return;
  const data={date:$("date").value,area:checked("area")[0],people:checked("who")};
