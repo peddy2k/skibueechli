@@ -123,10 +123,14 @@ label.cell{cursor:pointer}
 #fav{text-align:center;font-weight:600;margin:14px 16px}
 @media (prefers-reduced-motion:reduce){.peak,.flag{animation:none!important}.flake{display:none}}
 #perPerson{padding:14px 18px;margin-top:14px}
-.pp{display:flex;align-items:center;gap:12px;margin-top:12px}.pp img{width:44px;height:44px;border-radius:50%;object-fit:cover}.pp>div{flex:1;min-width:0}
-.pp .top{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
-.pp .track{height:8px;border-radius:99px;background:var(--fill);margin-top:6px;overflow:hidden}
-.pp .track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s cubic-bezier(.3,.8,.3,1)}
+.pp{display:flex;align-items:center;gap:14px;margin-top:16px}.pp img{width:52px;height:52px;border-radius:50%;object-fit:cover}.pp>div{flex:1;min-width:0}
+.pp .top{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-variant-numeric:tabular-nums}
+.pp .mut{font-weight:400}.pp .mut b{font-size:24px;line-height:1;color:var(--ink)}
+.pp .track{height:14px;margin-top:8px}
+.pp .parts{display:flex;gap:2px;height:100%;width:0;border-radius:99px;overflow:hidden;transition:width .6s cubic-bezier(.3,.8,.3,1)}
+.pp .parts i{flex:0 0 0;border-radius:4px;transition:flex-grow .6s cubic-bezier(.3,.8,.3,1)}
+.key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:18px;font-size:13px}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:10px;height:10px;border-radius:50%}
 /* ---- Skitage ---- */
 #list ul{list-style:none;margin:0 0 14px;padding-top:0;padding-bottom:0}
 #list h2{margin-top:18px}#list h2:first-child{margin-top:0}
@@ -484,9 +488,13 @@ new IntersectionObserver(e=>{if(e.at(-1).isIntersecting)countPct()}).observe(doc
 // Skitage pro Person, einmal aufgebaut und danach nur aktualisiert
 const pp={};
 for(const k in PEOPLE){
- const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),n=el("b"),track=el("div",null,"track"),bar=el("i");
- img.src=`avatar-${k}.jpg`;img.alt="";top.append(el("span",PEOPLE[k].n),n);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,bar};
+ const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),sum=el("span",null,"mut"),n=el("b"),word=el("span"),track=el("div",null,"track"),bar=el("div",null,"parts"),parts={};
+ for(const a in AREAS){parts[a]=el("i");parts[a].style.background=AREAS[a].c;bar.append(parts[a])}
+ img.src=`avatar-${k}.jpg`;img.alt="";track.setAttribute("role","img");sum.append(n,word);top.append(el("span",PEOPLE[k].n),sum);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,word,track,bar,parts};
 }
+const areaKey=el("div",null,"key mut");
+for(const a of Object.values(AREAS)){const s=el("span"),dot=el("i");dot.style.background=a.c;s.append(dot,a.kurz||a.n);areaKey.append(s)}
+$("perPerson").append(areaKey);
 // Wetter am Skitag (Mittagswert, Open-Meteo); wird auf dem Gerät gemerkt
 const SPOTS={holzegg:[47.031,8.695,1400],brunni:[47.045,8.680,1250],ybrig:[47.012,8.790,1500]};
 let wx={};try{wx=JSON.parse(localStorage.getItem("sk-wx"))||{}}catch(e){}
@@ -569,7 +577,12 @@ function render(){
  heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
  $("pctText").textContent=allSet?"herausgefahren":"Preise fehlen";
  const days=k=>rows.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
- for(const k in pp){pp[k].n.textContent=days(k);pp[k].bar.style.width=days(k)/most*100+"%"}
+ for(const k in pp){
+  const x=pp[k],n=days(k),at=a=>rows.filter(v=>v.area===a&&v.people.includes(k)).length;
+  x.n.textContent=n;x.word.textContent=n===1?" Skitag":" Skitage";x.bar.style.width=n/most*100+"%";
+  for(const a in AREAS){const c=at(a);x.parts[a].hidden=!c;x.parts[a].style.flexGrow=c}
+  x.track.setAttribute("aria-label",Object.keys(AREAS).map(a=>`${AREAS[a].n} ${at(a)}`).join(", "));
+ }
  pie(rows);celebrate();
  $("count").textContent=listed.length?`${listed.length} ${listed.length===1?"Skitag":"Skitage"} in dieser Saison · Zum Bearbeiten oder Löschen nach links wischen`:"";
  const items=listed.map(v=>{

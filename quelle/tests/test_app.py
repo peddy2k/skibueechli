@@ -82,6 +82,15 @@ with sync_playwright() as p:
     expect(seite.locator("#list .wx").last).to_contain_text("−4°")
     print("Wetter: ok")
 
+    # Skitage pro Person: je ein Tag Holzegg und Brunni, Hoch-Ybrig ohne Anteil
+    seite.click("[data-tab=stats]")
+    expect(seite.locator(".pp .track").first).to_have_attribute("aria-label", "Holzegg 1, Brunni-Haggenegg 1, Hoch-Ybrig 0")
+    expect(seite.locator(".pp .mut").first).to_have_text("2 Skitage")
+    expect(seite.locator(".pp").first.locator(".parts i:visible")).to_have_count(2)
+    print("Skitage pro Person: ok")
+    seite.click("[data-tab=list]")
+    expect(seite.locator("main.ghost")).to_have_count(0)
+
     seite.locator("#list .swipe").first.evaluate("e=>e.scrollTo(999,0)")
     seite.locator("#list [aria-label=Löschen]").first.click()
     seite.locator("#list button", has_text="schen?").click()
