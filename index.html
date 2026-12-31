@@ -51,14 +51,17 @@ label.cell{cursor:pointer}
 #cancel{color:var(--acc)}
 #msg{text-align:center;margin-top:10px}
 #areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
-#areas .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:112px;padding:22px 4px 12px;border-radius:var(--radius);background:var(--card);box-shadow:inset 0 1px 0 var(--hi);text-align:center;font-size:13px;font-weight:600;cursor:pointer;isolation:isolate;transition:color .3s}
+#areas .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:112px;padding:14px 4px 12px;overflow:hidden;border-radius:var(--radius);background:var(--card);box-shadow:inset 0 1px 0 var(--hi);text-align:center;font-size:13px;font-weight:600;cursor:pointer;isolation:isolate;transition:color .3s}
 #areas .tile input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;display:grid;place-content:center;flex:none}
-.tile svg{width:34px;height:34px;fill:none;stroke:var(--c);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+/* Bergpanorama füllt den unteren Teil der Kachel */
+.tile svg{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:66px;transform-origin:bottom}
+.tile .rock{fill:var(--c)}.tile .snow{fill:color-mix(in oklab,var(--c),white 82%)}.tile path{transition:fill .3s}
 .tile::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(in oklch 165deg,var(--c),color-mix(in oklch,var(--c),black 28%));opacity:0;scale:.88;transition:opacity .3s ease,scale .45s cubic-bezier(.3,1.4,.5,1)}
 .tile:has(:checked){color:#fff}
 .tile:has(:checked)::before{opacity:1;scale:1}
-.tile svg{transition:translate .45s cubic-bezier(.3,1.8,.5,1),scale .45s cubic-bezier(.3,1.8,.5,1),stroke .3s}
-.tile:has(:checked) svg{translate:0 -4px;scale:1.15;stroke:#fff}
+.tile svg{transition:scale .45s cubic-bezier(.3,1.8,.5,1)}
+.tile:has(:checked) svg{scale:1.04}
+.tile:has(:checked) .rock{fill:rgb(255 255 255 / .38)}.tile:has(:checked) .snow{fill:#fff}
 .tile:active{scale:.96}
 .tile:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 #people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
@@ -311,10 +314,14 @@ const chf=n=>(Number.isInteger(n)?n:n.toFixed(2))+" Fr.";
 let db=null,visits=[],passes={},editId=null,season=seasonOf(today()),delId=null,busy=false,loaded=false;
 
 function chips(box,type,name,items){for(const k in items){const l=el("label",null,"cell"),i=el("input");i.type=type;i.name=name;i.value=k;if(type==="radio")i.required=true;l.append(el("span",items[k].n),i);box.append(l)}}
-const PIC=["m8 3 4 8 5-5 5 15H2L8 3z"];
+// Bergform pro Skigebiet: Fels und Schneekappen
+const PIC={
+ holzegg:["M3 33 13 22 17 23 25 4 30 12 33 15 45 33Z","M25 4 30 12 31.5 13.5 28 16.5 25.5 13.5 22.5 17 20 15.9Z"],
+ brunni:["M2 33 13 11 16 14.5 18.5 12.5 25 22 34 5 46 33Z","M34 5 39 16.7 36 14.8 33.8 18 31.4 15 28.7 15ZM13 11 16 14.5 18.5 12.5 21 16.2 18.5 18.5 15.7 16.5 13 19 9.7 17.6Z"],
+ ybrig:["M1 33 10 17.5 15 21 24 7 30 15.5 36 11 47 33Z","M24 7 30 15.5 27 18 24 14.5 21 18 18 16.4ZM36 11 40 19 37.2 17.5 35 20 32.6 17.6 30.8 14.9ZM10 17.5 13.5 20 11.5 22 9.5 20.8 7.8 21.3Z"]};
 for(const k in AREAS){
- const l=el("label",null,"tile"),i=el("input"),s=document.createElementNS("http://www.w3.org/2000/svg","svg"),path=document.createElementNS("http://www.w3.org/2000/svg","path");
- i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");path.setAttribute("d",PIC[0]);s.append(path);
+ const l=el("label",null,"tile"),i=el("input"),s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","3 0 42 33");s.setAttribute("preserveAspectRatio","none");s.setAttribute("aria-hidden","true");s.innerHTML=`<path class="rock" d="${PIC[k][0]}"/><path class="snow" d="${PIC[k][1]}"/>`;
  l.style.setProperty("--c",AREAS[k].c);l.append(i,s,el("span",AREAS[k].n));$("areas").append(l);
 }for(const k in PEOPLE){
  const l=el("label",null,"face"),i=el("input"),img=el("img");
@@ -745,7 +752,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 31.12.2026 21:39 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 31.12.2026 22:13 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
