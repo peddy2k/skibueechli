@@ -573,29 +573,25 @@ function pie(rows){
  // Nur neu zeichnen, wenn sich etwas geändert hat, sonst startet die Animation erneut
  if(drawn===count.join())return;drawn=count.join();
  const peaks=$("peaks");peaks.replaceChildren();
- // Alpenglühen: Nachthimmel, Berge in den Farben der Skigebiete
- const mix=(c,p)=>`fill:color-mix(in oklab,${c},oklch(0.16 0.05 285) ${p}%)`;
+ // Nachtpanorama wie bei der Seilbahn; um den Lieblingsberg liegt ein warmer Schein
+ const defs=svgEl(peaks,"defs",{}),sky=svgEl(defs,"linearGradient",{id:"peakSky",x1:0,y1:0,x2:0,y2:1});
+ for(const [offset,c] of [[0,"#0d1030"],[.65,"#2c2560"],[1,"#8a4a63"]])svgEl(sky,"stop",{offset,"stop-color":c});
+ svgEl(peaks,"rect",{width:360,height:250,fill:"url(#peakSky)"});
  for(let i=0;i<22;i++)svgEl(peaks,"circle",{cx:(i*i*53+i*29+80)%360,cy:6+(i*i*17+i*41)%96,r:i%5?.8:1.3,fill:"#fff",opacity:.35+i%4*.15});
- svgEl(peaks,"path",{d:"M47 24a17 17 0 1 0 14 27 14 14 0 0 1-14-27Z",fill:"#f6e7c1"});
- svgEl(peaks,"path",{d:"M0 170 45 125 95 165 150 105 215 165 265 118 320 168 360 138V215H0Z",style:"fill:oklch(0.55 0.11 350)",opacity:".22"});
- const base=212;
- keys.forEach((k,i)=>{
-  const x=68+i*112,c=count[i],ht=c?55+105*c/max:22,top=base-ht,w=76,col=AREAS[k].c,g=svgEl(peaks,"g",{class:"peak",style:`animation-delay:${i*.12}s`});
-  svgEl(g,"path",{d:`M${x-w} ${base}L${x} ${top}L${x+w} ${base}Z`,style:mix(col,55)});
-  svgEl(g,"path",{d:`M${x} ${top}L${x-w} ${base}H${x-12}L${x+6} ${top+ht*.5}Z`,style:mix(col,22)});
-  svgEl(g,"path",{d:`M${x} ${top}l${w*.27} ${ht*.27}l${-w*.16} ${-ht*.03}L${x} ${top+ht*.36}l${-w*.13} ${-ht*.11}l${-w*.15} ${ht*.03}Z`,style:"fill:oklch(0.85 0.07 35)"});
-  svgEl(g,"text",{x,y:base-12,fill:"#fff","font-size":c?22:13},c);
-  if(c&&c===max){const f=svgEl(peaks,"g",{class:"flag"});svgEl(f,"path",{d:`M${x} ${top+2}v-26`,stroke:"#fff","stroke-width":2.5,"stroke-linecap":"round"});svgEl(f,"path",{d:`M${x+1} ${top-24}l22 7-22 8Z`,fill:"oklch(0.65 0.21 28)"})}
+ svgEl(peaks,"circle",{cx:320,cy:30,r:12,fill:"#f6edd0"});svgEl(peaks,"circle",{cx:326,cy:26,r:11,fill:"#121540"});
+ const base=200,tone={holzegg:"#3d4f96",brunni:"#a8577a",ybrig:"#2f6a78"};
+ // Niedrige Berge zuerst, damit der Favorit vorne steht
+ keys.map((k,i)=>({k,x:68+i*112,c:count[i]})).sort((p,q)=>p.c-q.c).forEach(({k,x,c},i)=>{
+  const ht=c?40+94*c/max:26,top=base-ht,fav=c&&c===max,g=svgEl(peaks,"g",{class:"peak",style:`animation-delay:${i*.12}s`});
+  if(fav)for(const [r,opacity] of [[44,.12],[26,.18]])svgEl(g,"circle",{cx:x,cy:top,r,fill:"#ffd86b",opacity});
+  svgEl(g,"path",{d:`M${x-112} ${base}L${x-44} ${top+ht*.45}L${x-26} ${top+ht*.5}L${x} ${top}L${x+34} ${top+ht*.42}L${x+52} ${top+ht*.4}L${x+112} ${base}Z`,fill:tone[k]});
+  svgEl(g,"path",{d:`M${x} ${top}l15 ${ht*.18}l-8 -2l-7 6l-7 -7l-7 6Z`,fill:"#fff"});
+  if(fav){const f=svgEl(peaks,"g",{class:"flag"});svgEl(f,"path",{d:`M${x} ${top+2}v-22`,stroke:"#e8e6fa","stroke-width":2,"stroke-linecap":"round"});svgEl(f,"path",{d:`M${x+1} ${top-20}l17 6-17 6Z`,fill:"#e24b4a"})}
  });
  for(let i=0;i<40;i++)svgEl(peaks,"circle",{class:"flake",cx:(i*i*37+i*71)%360,cy:(i*i*13+i*19)%80,r:1+i%3*.6,style:`animation-delay:-${(i*1.3)%7}s`});
- svgEl(peaks,"path",{d:`M0 ${base-3}Q90 ${base-10} 180 ${base-2}T360 ${base-5}V250H0Z`,style:"fill:oklch(0.32 0.07 285)"});
- // Tannen am Fuss der Berge, mit Schnee auf der Spitze
- for(const [x,y,z] of [[14,216,1.1],[32,219,.75],[114,215,.8],[127,218,1],[232,217,.9],[245,214,.65],[330,218,.8],[347,215,1.15]]){
-  const t=svgEl(peaks,"g",{transform:`translate(${x} ${y}) scale(${z})`});
-  svgEl(t,"path",{d:"M0-34 9-20H5L13-8H8L16 5H-16L-8-8H-13L-5-20H-9Z",style:"fill:oklch(0.27 0.06 190)"});
-  svgEl(t,"path",{d:"M0-34 6-25 2-26 0-23-3-26-6-25Z",fill:"#dfe6ff"});
- }
- keys.forEach((k,i)=>svgEl(peaks,"text",{x:68+i*112,y:236,fill:"#fff","font-size":11},AREAS[k].n));
+ svgEl(peaks,"path",{d:"M0 250V192C60 184 110 204 180 196S300 184 360 194V250Z",fill:"#c9cbee"});
+ for(const [x,y,h] of [[10,200,30],[24,198,20],[122,200,26],[134,201,16],[228,198,22],[240,198,30],[350,197,28]])svgEl(peaks,"path",{d:`M${x-h*.36} ${y}L${x} ${y-h}L${x+h*.36} ${y}Z`,fill:"#1b1b45"});
+ keys.forEach((k,i)=>{const x=68+i*112;svgEl(peaks,"text",{x,y:222,fill:"#1b1b45","font-size":12},AREAS[k].n);svgEl(peaks,"text",{x,y:243,fill:"#1b1b45","font-size":18},count[i]+"×")});
  const best=keys.filter((k,i)=>max&&count[i]===max).map(k=>AREAS[k].n);
  $("fav").textContent=!n?"Noch keine Gipfel erobert.":best.length>1?"Gleichstand: "+best.join(" und "):"Euer Favorit: "+best[0];
 }
