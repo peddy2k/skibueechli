@@ -21,9 +21,6 @@
 <path d="M100 600Q300 520 500 600T930 575V750H100Z" fill="#eaf5ff"/>
 <use href="#tree" transform="translate(235 560)"/><use href="#tree" transform="translate(315 600) scale(.7)"/>
 <use href="#tree" transform="translate(790 555)"/><use href="#tree" transform="translate(715 600) scale(.65)"/>
-<g stroke-linecap="round" fill="none" stroke-width="22">
-<path d="M455 580 545 360q8-20 27-22" stroke="#ff3b30"/><path d="M569 580 479 360q-8-20-27-22" stroke="#ffcc00"/></g>
-<path d="M420 578q90-28 185 0z" fill="#fff"/>
 <g fill="#fff"><circle cx="210" cy="420" r="8"/><circle cx="380" cy="340" r="6"/><circle cx="430" cy="440" r="7"/><circle cx="600" cy="330" r="8"/><circle cx="640" cy="450" r="5"/><circle cx="820" cy="370" r="7"/><circle cx="262" cy="330" r="5"/><circle cx="755" cy="320" r="5"/></g>
 <path d="M150 250H440L220 740H100Z" fill="url(#gl)"/>
 <path d="M205 400C230 340 330 322 430 318" stroke="#fff" stroke-width="22" stroke-linecap="round" fill="none" opacity=".85"/>
