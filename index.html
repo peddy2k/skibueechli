@@ -562,7 +562,7 @@ function render(){
   const won=price>0&&sum>=price;x.card.classList.toggle("won",won);x.tag.hidden=!won;
   x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
   x.res.className=!price?"mut":sum>=price?"good":"bad";
-  x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)}${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
+  x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`${chf(price-sum)} bis zum Ziel${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
  heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
@@ -696,7 +696,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 31.12.2026 12:52 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 31.12.2026 14:12 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();

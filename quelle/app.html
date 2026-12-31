@@ -533,7 +533,7 @@ function render(){
   const won=price>0&&sum>=price;x.card.classList.toggle("won",won);x.tag.hidden=!won;
   x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
   x.res.className=!price?"mut":sum>=price?"good":"bad";
-  x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`Noch ${chf(price-sum)}${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
+  x.res.textContent=!price?"Noch kein Preis erfasst":sum>=price?`Herausgeschlagen, ${chf(sum-price)} gespart`:`${chf(price-sum)} bis zum Ziel${left(price-sum,sum,mine.length,PEOPLE[k].t)}`;
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
  heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
