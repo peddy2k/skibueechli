@@ -48,7 +48,7 @@ label.cell{cursor:pointer}
 #areas .tile input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;display:grid;place-content:center;flex:none}
 /* Bergpanorama füllt den unteren Teil der Kachel */
 .tile svg{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:66px;transform-origin:bottom}
-.tile .rock{fill:var(--c)}.tile .back{fill:color-mix(in oklab,var(--c),white 45%)}.tile .snow{fill:color-mix(in oklab,var(--c),white 82%)}.tile path{transition:fill .3s}
+.tile .rock{fill:var(--c)}.tile .back{fill:color-mix(in oklab,var(--c),white 45%)}.tile .snow{fill:color-mix(in oklab,var(--c),white 82%)}.tile .trees{fill:color-mix(in oklab,var(--c),black 45%)}.tile path{transition:fill .3s}
 .tile::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(in oklch 165deg,var(--c),color-mix(in oklch,var(--c),black 28%));opacity:0;scale:.88;transition:opacity .3s ease,scale .45s cubic-bezier(.3,1.4,.5,1)}
 .tile:has(:checked){color:#fff}
 .tile:has(:checked)::before{opacity:1;scale:1}
@@ -285,9 +285,10 @@ const chf=n=>(Number.isInteger(n)?n:n.toFixed(2))+" Fr.";
 let db=null,visits=[],passes={},editId=null,season=seasonOf(today()),delId=null,busy=false,loaded=false;
 
 function chips(box,type,name,items){for(const k in items){const l=el("label",null,"cell"),i=el("input");i.type=type;i.name=name;i.value=k;if(type==="radio")i.required=true;l.append(el("span",items[k].n),i);box.append(l)}}
-// Zwei Gipfel mit Schneespitzen, in allen Kacheln gleich; die Farbe kommt vom Skigebiet
+// Zwei Gipfel mit Schneespitzen und kleinen Bäumen am Hang, in allen Kacheln gleich; die Farbe kommt vom Skigebiet
 const PEAKS=[["back","M40 66 73.5 25.5Q77 21.5 80.5 25.5L114 66Z"],["snow","M64.8 36 73.5 25.5Q77 21.5 80.5 25.5L89.2 36 83 40 77 36 71 40Z"],
- ["rock","M4 66 44.3 14.5Q48 10 51.7 14.5L92 66Z"],["snow","M32.9 29 44.3 14.5Q48 10 51.7 14.5L63.1 29 55.5 34.5 48 29 40.5 34.5Z"]].map(([c,d])=>`<path class="${c}" d="${d}"/>`).join("");
+ ["rock","M4 66 44.3 14.5Q48 10 51.7 14.5L92 66Z"],["snow","M32.9 29 44.3 14.5Q48 10 51.7 14.5L63.1 29 55.5 34.5 48 29 40.5 34.5Z"],
+ ["trees","M29.8 48L33 39L36.2 48ZM36.0 50L38.5 43L41.0 50ZM56.8 52L60 43L63.2 52ZM23.8 59L27 50L30.2 59ZM45.4 60L49 50L52.6 60ZM52.3 61L55 53.5L57.7 61ZM71.1 61L74 53L76.9 61ZM88.5 55L91 48L93.5 55Z"]].map(([c,d])=>`<path class="${c}" d="${d}"/>`).join("");
 for(const k in AREAS){
  const l=el("label",null,"tile"),i=el("input"),s=document.createElementNS("http://www.w3.org/2000/svg","svg");
  i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","0 0 114 66");s.setAttribute("preserveAspectRatio","xMidYMax meet");s.setAttribute("aria-hidden","true");s.innerHTML=PEAKS;
