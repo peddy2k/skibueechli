@@ -268,7 +268,7 @@ html,body{overscroll-behavior-y:contain}
 <div data-view="add">
 <form id="form">
 <div id="days"><button type="button" data-day="0">Heute<small></small></button><button type="button" data-day="1">Gestern<small></small></button><label id="otherDay">Anderes<small></small><input type="date" id="date" aria-label="Anderes Datum" required></label></div>
-<div class="mut" id="soHint" hidden><svg class="sunny" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>Sommerpreis, automatisch nach Datum</div>
+<div class="mut" id="soHint" hidden><svg class="sunny" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>Sommer</div>
 <h2 id="areaHead">Skigebiet</h2><fieldset><div class="group" id="areas"></div></fieldset>
 <h2>Wer war dabei?</h2><fieldset><div class="group" id="people"></div></fieldset>
 
@@ -798,7 +798,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 01.01.2027 19:15 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 01.01.2027 19:21 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
