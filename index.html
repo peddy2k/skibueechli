@@ -16,7 +16,7 @@
 /* ---- Grundlagen ---- */
 :root{--bg:oklch(0.965 0.004 285);--card:oklch(1 0 0);--float:oklch(1 0 0 / .78);--ink:oklch(0.2 0.01 285);--mut:oklch(0.5 0.01 285);--line:rgb(0 0 0 / .1);--fill:rgb(0 0 0 / .06);
 --acc:oklch(0.53 0.19 255);--acc2:oklch(0.53 0.12 205);--on:oklch(1 0 0);--good:oklch(0.53 0.13 150);--good2:oklch(0.53 0.1 185);--bad:oklch(0.53 0.2 27);
---c1:oklch(0.65 0.17 255);--c2:oklch(0.65 0.18 45);--c3:oklch(0.65 0.13 165);--hi:rgb(255 255 255 / .8);--shadow:0 8px 30px rgb(0 0 0 / .14);--radius:26px;--pad:16px;color-scheme:light dark}
+--so:oklch(0.72 0.16 70);--c1:oklch(0.65 0.17 255);--c2:oklch(0.65 0.18 45);--c3:oklch(0.65 0.13 165);--hi:rgb(255 255 255 / .8);--shadow:0 8px 30px rgb(0 0 0 / .14);--radius:26px;--pad:16px;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:oklch(0.17 0.008 270);--card:oklch(0.23 0.01 270);--float:oklch(0.31 0.012 270 / .82);--ink:oklch(0.96 0.004 270);--mut:oklch(0.72 0.01 270);--line:rgb(255 255 255 / .1);--fill:rgb(255 255 255 / .08);
 --acc:oklch(0.75 0.13 255);--acc2:oklch(0.75 0.11 205);--on:oklch(0.17 0.008 270);--good:oklch(0.75 0.16 150);--good2:oklch(0.75 0.11 185);--bad:oklch(0.75 0.14 27);
 --c1:oklch(0.7 0.15 255);--c2:oklch(0.7 0.17 45);--c3:oklch(0.7 0.13 165);--hi:rgb(255 255 255 / .06);--shadow:none}}
@@ -56,6 +56,12 @@ label.cell{cursor:pointer}
 /* Bergpanorama füllt den unteren Teil der Kachel */
 .tile svg{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:66px;transform-origin:bottom}
 .tile .rock{fill:var(--c)}.tile .back{fill:color-mix(in oklab,var(--c),white 45%)}.tile .snow{fill:color-mix(in oklab,var(--c),white 82%)}.tile .trees{fill:color-mix(in oklab,var(--c),black 45%)}.tile path{transition:fill .3s}
+/* Sommer: Sonne und Wiese statt Schnee */
+.tile .sun,.tile .meadow{display:none}#areas.so{grid-template-columns:repeat(2,minmax(0,1fr))}.so .tile svg{overflow:visible}
+.so .tile .sun{display:inline;fill:oklch(0.85 0.16 88)}.so .tile .meadow{display:inline;fill:oklch(0.7 0.15 138)}
+.so .tile .snow{fill:color-mix(in oklab,var(--c),white 62%)}.so .tile .back{fill:oklch(0.8 0.1 135)}.so .tile .trees{fill:oklch(0.45 0.1 145)}
+.sunny{width:17px;height:17px;fill:none;stroke:var(--so);stroke-width:2.2;stroke-linecap:round;vertical-align:-3px}
+#soHint{display:flex;gap:8px;align-items:center;margin:12px 16px 0}
 .tile::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(in oklch 165deg,var(--c),color-mix(in oklch,var(--c),black 28%));opacity:0;scale:.88;transition:opacity .3s ease,scale .45s cubic-bezier(.3,1.4,.5,1)}
 .tile:has(:checked){color:#fff}
 .tile:has(:checked)::before{opacity:1;scale:1}
@@ -105,6 +111,8 @@ label.cell{cursor:pointer}
 .ph{display:flex;flex-direction:column;gap:2px}
 .bar{height:8px;background:var(--fill);border-radius:99px;overflow:hidden;margin:10px 0}
 .bar i{display:block;height:100%;border-radius:inherit;background:var(--acc);background:linear-gradient(in oklch 90deg,var(--acc),var(--acc2))}.bar i.ok{background:var(--good);background:linear-gradient(in oklch 90deg,var(--good),var(--good2))}
+.bar{display:flex}.bar i.cut{border-radius:0}.bar i.so{background:var(--so);border-radius:0 99px 99px 0}
+#soKey{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;margin-bottom:12px}#soKey i{width:10px;height:10px;border-radius:50%;background:var(--so)}
 .goal{display:flex;align-items:center;gap:12px;padding-right:22px;--k:var(--acc)}.goal.ok{--k:var(--good)}.goal.none{--k:var(--mut)}
 .goal svg{flex:none;width:36px;height:36px;padding:5px;border-radius:50%;color:var(--k);background:color-mix(in oklab,var(--k) 14%,transparent);fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.goal.ok svg{padding:8px;stroke-width:2}
 .goal strong,.goal small{display:block}.goal small{font-size:14px;color:var(--mut)}
@@ -249,13 +257,15 @@ html,body{overscroll-behavior-y:contain}
 <div data-view="add">
 <form id="form">
 <div id="days"><button type="button" data-day="0">Heute<small></small></button><button type="button" data-day="1">Gestern<small></small></button><label id="otherDay">Anderes<small></small><input type="date" id="date" aria-label="Anderes Datum" required></label></div>
-<h2>Skigebiet</h2><fieldset><div class="group" id="areas"></div></fieldset>
+<div class="mut" id="soHint" hidden><svg class="sunny" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>Sommerpreis, automatisch nach Datum</div>
+<h2 id="areaHead">Skigebiet</h2><fieldset><div class="group" id="areas"></div></fieldset>
 <h2>Wer war dabei?</h2><fieldset><div class="group" id="people"></div></fieldset>
 
 </form>
 </div>
 <div data-view="pass" hidden>
 <div class="group" id="pct"><svg viewBox="0 0 358 126" role="img" aria-labelledby="pctNum pctText"><defs><linearGradient id="skiNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1030"/><stop offset=".65" stop-color="#2c2560"/><stop offset="1" stop-color="#8a4a63"/></linearGradient><g id="skiHut"><rect x="-16" y="-20" width="32" height="20" rx="2" fill="#5a4a78"/><path d="M-22 -17 0 -36 22 -17Z" fill="#2b2450"/><path d="M-11 -26.5 0 -36 11 -26.5 6 -28 0 -25 -6 -28Z" fill="#fff"/><rect x="-11" y="-14" width="8" height="8" rx="1" fill="#ffd86b"/><rect x="3" y="-13" width="8" height="13" rx="1.5" fill="#2b2450"/></g></defs><rect width="358" height="126" fill="url(#skiNight)"/><g fill="#fff"><circle cx="135" cy="20" r="1.2"/><circle cx="182" cy="36" r="0.9"/><circle cx="232" cy="14" r="1.1"/><circle cx="278" cy="70" r="0.8"/><circle cx="160" cy="60" r="0.8"/><circle cx="208" cy="8" r="0.7"/><circle cx="348" cy="82" r="0.9"/></g><circle cx="256" cy="20" r="9" fill="#f6edd0"/><circle cx="260" cy="17" r="8" fill="#171a44"/><path d="M0 126V96L70 78 120 98 200 62 250 90 310 44 358 50V126Z" fill="#463a78"/><path d="M0 126V106C60 100 100 118 180 112S270 90 300 50C320 43 345 46 358 52V126Z" fill="#c9cbee"/><path d="M62.2 108 68 92 73.8 108Z" fill="#2f2b66"/><path d="M145.3 114 150 101 154.7 114Z" fill="#2f2b66"/><path d="M156.2 115 163 96 169.8 115Z" fill="#2f2b66"/><path d="M257.0 101 262 87 267.0 101Z" fill="#2f2b66"/><path d="M339.9 57 346 40 352.1 57Z" fill="#2f2b66"/><path d="M71.4 111 80 87 88.6 111Z" fill="#1b1b45"/><path d="M87.9 113 94 96 100.1 113Z" fill="#1b1b45"/><path d="M166.6 118 176 92 185.4 118Z" fill="#1b1b45"/><path d="M263.7 103 272 80 280.3 103Z" fill="#1b1b45"/><path d="M279.2 89 285 73 290.8 89Z" fill="#1b1b45"/><path d="M347.1 63 355 41 362.9 63Z" fill="#1b1b45"/><path d="M0.8 120 8 100 15.2 120Z" fill="#1b1b45"/><path d="M42 86 314 32" stroke="#c9c6e8" stroke-width="1.6"/><use href="#skiHut" x="30" y="106"/><use href="#skiHut" x="324" y="48"/><g id="cabin" transform="translate(42 86)"><circle r="3.5" fill="#c9c6e8"/><path d="M0 0V12" stroke="#c9c6e8" stroke-width="2.5"/><rect x="-17" y="11" width="34" height="27" rx="10" fill="#e8663c"/><rect x="-12" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/><rect x="1.5" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/></g><text id="pctNum" x="18" y="46">–</text><text id="pctText" x="20" y="65"></text></svg></div>
+<div class="mut" id="soKey" hidden><i></i>Anteil Sommerfahrten</div>
 <div id="stats"></div>
 </div>
 <div data-view="stats" hidden>
@@ -271,12 +281,12 @@ html,body{overscroll-behavior-y:contain}
 <button type="button" class="cell row-nav" id="export"><span class="badge" style="background:oklch(0.55 0.17 300)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span><span class="grow">Export</span></button></div>
 <div class="foot"><div class="mut" id="exportMsg" role="status"></div><div class="mut" id="about"></div><div class="mut credit">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div><button type="button" class="big" id="logout">Abmelden</button></div>
 </div>
-<div data-sub="prices" hidden><div class="seg-ctl" role="group" aria-label="Preisart"><button type="button" data-price="year" aria-pressed="true">Jahreskarte</button><button type="button" data-price="day" aria-pressed="false">Tageskarte</button></div><div data-pane="year"><h2>Pro Person in Fr.</h2><div class="group" id="jk"></div></div><div data-pane="day" hidden><h2>Pro Skigebiet in Fr.</h2><div id="rates"></div></div><h2>Preise gelten für die oben gewählte Saison.</h2></div>
+<div data-sub="prices" hidden><div class="seg-ctl" role="group" aria-label="Preisart"><button type="button" data-price="year" aria-pressed="true">Jahreskarte</button><button type="button" data-price="day" aria-pressed="false">Tageskarte</button></div><div data-pane="year"><h2>Pro Person in Fr.</h2><div class="group" id="jk"></div></div><div data-pane="day" hidden><div class="seg-ctl" role="group" aria-label="Winter oder Sommer"><button type="button" data-half="win" aria-pressed="true">Winter</button><button type="button" data-half="so" aria-pressed="false">Sommer</button></div><div data-rates="win"><h2>Pro Skigebiet in Fr.</h2><div id="rates"></div></div><div data-rates="so" hidden><h2>Pro Bergbahn in Fr., Mai bis Oktober</h2><div id="ratesSo"></div></div></div><h2>Preise gelten für die oben gewählte Saison.</h2></div>
 <div data-sub="season" hidden>
 <div class="group" id="seasonList"></div>
 <h2>Neue Saison, Preise werden übernommen</h2>
 <button type="button" class="big" id="newSeason" disabled></button>
-<h2>Gewählte Saison mit allen Skitagen entfernen</h2>
+<h2>Gewählte Saison mit allen Einträgen entfernen</h2>
 <button type="button" class="big" id="delSeason" disabled></button>
 </div>
 </div>
@@ -302,13 +312,23 @@ html,body{overscroll-behavior-y:contain}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
-const AREAS={holzegg:{n:"Holzegg",c:"var(--c1)",kid:31,ad:49},brunni:{n:"Brunni-Haggenegg",kurz:"Brunni",c:"var(--c2)",kid:28,ad:41},ybrig:{n:"Hoch-Ybrig",c:"var(--c3)",kid:35,ad:62}};
+const AREAS={holzegg:{n:"Holzegg",c:"var(--c1)",kid:31,ad:49,kidSo:10,adSo:20,so:"retour"},brunni:{n:"Brunni-Haggenegg",kurz:"Brunni",c:"var(--c2)",kid:28,ad:41},ybrig:{n:"Hoch-Ybrig",c:"var(--c3)",kid:35,ad:62,kidSo:10,adSo:38,so:"Tageskarte"}};
 const PEOPLE={mami:{n:"Mami",t:"ad"},daedi:{n:"Dädi",t:"ad"},nina:{n:"Nina",t:"kid"}};
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-// Saison läuft von August bis Juli
-const seasonOf=iso=>{const y=+iso.slice(0,4),s=+iso.slice(5,7)>=8?y:y-1;return s+"-"+String(s+1).slice(2)};
+// Sommer ist Mai bis Oktober: eigene Preise, nur Bahnen mit Sommerbetrieb
+const isSo=iso=>{const m=+iso.slice(5,7);return m>=5&&m<=10};
+// Sommerbild, solange es noch fehlt das Winterbild
+const noPic=new Set();
+function avatar(img,k,so){
+ const f=`avatar-${so&&!noPic.has(k)?"sommer":"winter"}-${k}.jpg`;if(img.getAttribute("src")===f)return;
+ img.onerror=()=>{img.onerror=null;if(f.includes("sommer")){noPic.add(k);avatar(img,k,false)}};img.src=f;
+}
+const tally=(rows,sep=", ")=>{const so=rows.filter(v=>isSo(v.date)).length,ski=rows.length-so,t=[];
+ if(ski||!so)t.push(`${ski} ${ski===1?"Skitag":"Skitage"}`);if(so)t.push(`${so} ${so===1?"Sommerfahrt":"Sommerfahrten"}`);return t.join(sep)};
+// Saison läuft wie die Jahreskarte von November bis Oktober
+const seasonOf=iso=>{const y=+iso.slice(0,4),s=+iso.slice(5,7)>=11?y:y-1;return s+"-"+String(s+1).slice(2)};
 const label=s=>s.replace("-","/");
 const chf=n=>(Number.isInteger(n)?n:n.toFixed(2))+" Fr.";
 let db=null,visits=[],passes={},editId=null,season=seasonOf(today()),delId=null,busy=false,loaded=false;
@@ -317,14 +337,14 @@ function chips(box,type,name,items){for(const k in items){const l=el("label",nul
 // Zwei Gipfel mit Schneespitzen und kleinen Bäumen am Hang, in allen Kacheln gleich; die Farbe kommt vom Skigebiet
 const PEAKS=[["back","M40 66 73.5 25.5Q77 21.5 80.5 25.5L114 66Z"],["snow","M64.8 36 73.5 25.5Q77 21.5 80.5 25.5L89.2 36 83 40 77 36 71 40Z"],
  ["rock","M4 66 44.3 14.5Q48 10 51.7 14.5L92 66Z"],["snow","M32.9 29 44.3 14.5Q48 10 51.7 14.5L63.1 29 55.5 34.5 48 29 40.5 34.5Z"],
- ["trees","M29.8 48L33 39L36.2 48ZM36.0 50L38.5 43L41.0 50ZM56.8 52L60 43L63.2 52ZM23.8 59L27 50L30.2 59ZM45.4 60L49 50L52.6 60ZM52.3 61L55 53.5L57.7 61ZM71.1 61L74 53L76.9 61ZM88.5 55L91 48L93.5 55Z"]].map(([c,d])=>`<path class="${c}" d="${d}"/>`).join("");
+ ["trees","M29.8 48L33 39L36.2 48ZM36.0 50L38.5 43L41.0 50ZM56.8 52L60 43L63.2 52ZM23.8 59L27 50L30.2 59ZM45.4 60L49 50L52.6 60ZM52.3 61L55 53.5L57.7 61ZM71.1 61L74 53L76.9 61ZM88.5 55L91 48L93.5 55Z"],["sun","M86 16a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z"],["meadow","M-60 66V58Q-30 52 0 58T57 58T114 57T180 58V66Z"]].map(([c,d])=>`<path class="${c}" d="${d}"/>`).join("");
 for(const k in AREAS){
  const l=el("label",null,"tile"),i=el("input"),s=document.createElementNS("http://www.w3.org/2000/svg","svg");
  i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","0 0 114 66");s.setAttribute("preserveAspectRatio","xMidYMax meet");s.setAttribute("aria-hidden","true");s.innerHTML=PEAKS;
  l.style.setProperty("--c",AREAS[k].c);l.append(i,s,el("span",AREAS[k].n));$("areas").append(l);
 }for(const k in PEOPLE){
  const l=el("label",null,"face"),i=el("input"),img=el("img");
- i.type="checkbox";i.name="who";i.value=k;i.setAttribute("aria-label",PEOPLE[k].n);img.src=`avatar-${k}.jpg`;img.alt="";
+ i.type="checkbox";i.name="who";i.value=k;i.setAttribute("aria-label",PEOPLE[k].n);avatar(img,k,isSo(today()));img.alt="";
  const t=el("span",null,"tick");t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg>';
  l.append(i,img,t);$("people").append(l);
 }
@@ -337,7 +357,7 @@ for(const id of ["people"]){
 const defaults=()=>Object.fromEntries(Object.entries(AREAS).map(([k,a])=>[k,{ad:a.ad,kid:a.kid}]));
 const ratesFor=s=>{const prev=Object.keys(passes).filter(x=>x<=s&&passes[x].rates).sort().pop();return prev?passes[prev].rates:defaults()};
 const price=(s,area,type)=>ratesFor(s)[area]?.[type]??AREAS[area][type];
-const cost=(v,k)=>price(seasonOf(v.date),v.area,PEOPLE[k].t);
+const cost=(v,k)=>price(seasonOf(v.date),v.area,PEOPLE[k].t+(isSo(v.date)&&AREAS[v.area].so?"So":""));
 $("date").value=today();
 document.querySelectorAll("[name=who]").forEach(i=>i.checked=true);
 const checked=name=>[...document.querySelectorAll(`[name=${name}]:checked`)].map(i=>i.value);
@@ -348,6 +368,9 @@ function syncForm(){
  h.querySelector("small").textContent=short(now);g.querySelector("small").textContent=short(prev);
  o.querySelector("small").textContent=other&&v?short(v)+v.slice(0,4):"Datum wählen";
  [v===now,v===prev,other].forEach((on,i)=>$("days").children[i].classList.toggle("on",on));
+ const so=isSo(v);$("soHint").hidden=!so;$("areaHead").textContent=so?"Bergbahn":"Skigebiet";$("areas").classList.toggle("so",so);
+ document.querySelectorAll("[name=area]").forEach(i=>{const off=so&&!AREAS[i.value].so;i.closest("label").hidden=off;if(off)i.checked=false});
+ document.querySelectorAll("[name=who]").forEach(i=>avatar(i.nextElementSibling,i.value,so));
  h.setAttribute("aria-pressed",v===now);g.setAttribute("aria-pressed",v===prev);
 }
 function saveLabel(){
@@ -395,6 +418,9 @@ $("back").onclick=()=>show("set");
 document.querySelectorAll("[data-price]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-price]").forEach(o=>o.setAttribute("aria-pressed",o===b));
  document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.price)});
+function half(h){document.querySelectorAll("[data-half]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.half===h));document.querySelectorAll("[data-rates]").forEach(d=>d.hidden=d.dataset.rates!==h)}
+document.querySelectorAll("[data-half]").forEach(b=>b.onclick=()=>half(b.dataset.half));
+half(isSo(today())?"so":"win");
 const TITLES={add:"Erfassen",list:"Skitage",pass:"Bilanz",stats:"Statistik",set:"Einstellungen"};
 let tab="add";
 var only;
@@ -426,11 +452,11 @@ only=null;
 $("only").onclick=()=>{only=null;render()};
 const stat={};
 for(const k in PEOPLE){
- const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),i=el("i"),res=el("div",null,"goal"),goal=el("strong"),sub=el("small"),icon=document.createElementNS("http://www.w3.org/2000/svg","svg"),txt=el("div"),l=el("label",null,"cell"),inp=el("input");l.append(el("span",PEOPLE[k].n));
- const av=el("img",null,"av"),who=el("div"),tag=el("span","★ Geschafft","won-tag"),total=el("span",null,"total");av.src=`avatar-${k}.jpg`;av.alt="";tag.hidden=true;
- who.append(el("strong",PEOPLE[k].n),info);h.append(av,who,tag);d.append(total);bar.append(i);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
+ const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),i=el("i"),s=el("i",null,"so"),res=el("div",null,"goal"),goal=el("strong"),sub=el("small"),icon=document.createElementNS("http://www.w3.org/2000/svg","svg"),txt=el("div"),l=el("label",null,"cell"),inp=el("input");l.append(el("span",PEOPLE[k].n));
+ const av=el("img",null,"av"),who=el("div"),tag=el("span","★ Geschafft","won-tag"),total=el("span",null,"total");av.alt="";tag.hidden=true;
+ who.append(el("strong",PEOPLE[k].n),info);h.append(av,who,tag);d.append(total);bar.append(i,s);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
  icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.append(document.createElementNS("http://www.w3.org/2000/svg","path"));txt.append(goal,sub);res.append(icon,txt);
- stat[k]={info,i,res,goal,sub,path:icon.firstChild,inp,card:d,tag,total};
+ stat[k]={info,av,i,s,res,goal,sub,path:icon.firstChild,inp,card:d,tag,total};
  d.tabIndex=0;d.setAttribute("role","button");
  d.onclick=()=>{only=k;delId=null;render();show("list")};
  d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.onclick()}};
@@ -439,6 +465,7 @@ for(const k in PEOPLE){
 }
 
 const FLAKE="M12 12L12 1.6M9.6 3.2L12 5.6 14.4 3.2M10.1 6.9L12 8.8 13.9 6.9M12 12L21 6.8M18.4 5.5L17.5 8.8 20.8 9.7M15.5 7.8L14.8 10.4 17.4 11.1M12 12L21 17.2M20.8 14.3L17.5 15.2 18.4 18.5M17.4 12.9L14.8 13.6 15.5 16.2M12 12L12 22.4M14.4 20.8L12 18.4 9.6 20.8M13.9 17.1L12 15.2 10.1 17.1M12 12L3 17.2M5.6 18.5L6.5 15.2 3.2 14.3M8.5 16.2L9.2 13.6 6.6 12.9M12 12L3 6.8M3.2 9.7L6.5 8.8 5.6 5.5M6.6 11.1L9.2 10.4 8.5 7.8",CHECK="M20 6 9 17l-5-5";
+const SUN=["M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"];
 const PENCIL=["M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z","m15 5 4 4"];
 const TRASH=["M10 11v6","M14 11v6","M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6","M3 6h18","M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"];
 function iconBtn(name,paths,cls){
@@ -447,10 +474,11 @@ function iconBtn(name,paths,cls){
  for(const d of paths){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);s.append(p)}
  b.append(s);return b;
 }
-// Restliche Skitage, gerechnet mit dem bisherigen Durchschnittspreis
-function left(rest,sum,days,type){
- const avg=days?sum/days:Object.keys(AREAS).reduce((t,a)=>t+price(season,a,type),0)/Object.keys(AREAS).length;
- if(!avg)return "";const n=Math.ceil(rest/avg);return `Noch ca. ${n} ${n===1?"Skitag":"Skitage"}`;
+// Restliche Skitage oder im Sommer Sommerfahrten, gerechnet mit dem bisherigen Durchschnittspreis
+function left(rest,mine,k,so){
+ const own=mine.filter(v=>isSo(v.date)===so),areas=Object.keys(AREAS).filter(a=>!so||AREAS[a].so);
+ const avg=own.length?own.reduce((t,v)=>t+cost(v,k),0)/own.length:areas.reduce((t,a)=>t+price(season,a,PEOPLE[k].t+(so?"So":"")),0)/areas.length;
+ if(!avg)return "";const n=Math.ceil(rest/avg);return `Noch ca. ${n} ${so?(n===1?"Sommerfahrt":"Sommerfahrten"):n===1?"Skitag":"Skitage"}`;
 }
 let winners=[];
 function celebrate(){
@@ -464,9 +492,10 @@ function celebrate(){
  }
 }
 const rateInputs=[];
-for(const a in AREAS){
- const g=el("div",null,"group rates");$("rates").append(el("h2",AREAS[a].n),g);
- for(const [type,name] of [["ad","Erwachsene"],["kid","Kind"]]){
+for(const so of ["","So"])for(const a in AREAS){
+ if(so&&!AREAS[a].so)continue;
+ const g=el("div",null,"group rates");$("rates"+so).append(el("h2",AREAS[a].n+(so?", "+AREAS[a].so:"")),g);
+ for(const [type,name] of [["ad"+so,"Erwachsene"],["kid"+so,"Kind"]]){
   const l=el("label",null,"cell"),i=el("input");i.type="number";i.min="0";i.step="0.05";i.inputMode="decimal";i.disabled=true;
   l.append(el("span",name),i);g.append(l);rateInputs.push({a,type,i});
   i.onchange=async()=>{const s=season,rates=structuredClone(ratesFor(s));
@@ -499,9 +528,9 @@ $("newSeason").onclick=async()=>{
 // Ganze Saison löschen, erst nach Warnung
 let delTarget=null;
 $("delSeason").onclick=()=>{
- delTarget=season;const n=visits.filter(v=>seasonOf(v.date)===delTarget).length;
+ delTarget=season;const all=visits.filter(v=>seasonOf(v.date)===delTarget);
  $("delTitle").textContent=`Saison ${label(delTarget)} löschen?`;
- $("delText").textContent=`${n} ${n===1?"Skitag":"Skitage"} und alle Preise dieser Saison werden gelöscht. Das lässt sich nicht rückgängig machen.`;
+ $("delText").textContent=`${tally(all)} und alle Preise dieser Saison werden gelöscht. Das lässt sich nicht rückgängig machen.`;
  $("delDialog").showModal();
 };
 $("delNo").onclick=()=>$("delDialog").close();
@@ -515,7 +544,7 @@ $("delYes").onclick=async()=>{
  $("delSeason").disabled=false;render();
 };
 // Wer dabei war, als kleine runde Bilder
-function crew(people){const d=el("div",null,"crew mut");for(const k of people){const i=el("img");i.src=`avatar-${k}.jpg`;i.alt=i.title=PEOPLE[k].n;d.append(i)}return d}
+function crew(people,so){const d=el("div",null,"crew mut");for(const k of people){const i=el("img");avatar(i,k,so);i.alt=i.title=PEOPLE[k].n;d.append(i)}return d}
 // Prozentanzeige: Zahl zählt hoch, Berg füllt sich
 let heroPct=null,heroFrame=0;
 function showPct(v){cancelAnimationFrame(heroFrame);paintPct(v)}
@@ -528,7 +557,7 @@ new IntersectionObserver(e=>{if(e.at(-1).isIntersecting)countPct()}).observe(doc
 const pp={};
 for(const k in PEOPLE){
  const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),sum=el("span",null,"mut"),n=el("b"),word=el("span"),track=el("div",null,"track"),bar=el("div",null,"parts");
- img.src=`avatar-${k}.jpg`;img.alt="";track.setAttribute("role","img");sum.append(n,word);top.append(el("span",PEOPLE[k].n),sum);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,word,track,bar};
+ avatar(img,k,false);img.alt="";track.setAttribute("role","img");sum.append(n,word);top.append(el("span",PEOPLE[k].n),sum);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,word,track,bar};
 }
 const areaKey=el("div",null,"key mut");
 for(const a of Object.values(AREAS)){const s=el("span"),dot=el("i");dot.style.background=a.c;s.append(dot,a.n);areaKey.append(s)}
@@ -550,6 +579,7 @@ function paintWx(span){
  span.innerHTML=` · <svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>${t}°`;
  span.title=`${name}, mittags`;
 }
+const SUNNY='<svg class="sunny" viewBox="0 0 24 24" role="img"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>';
 function dayLine(v){
  const d=el("div",new Date(v.date+"T12:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}),"mut"),s=el("span",null,"wx");
  s.dataset.wx=`${v.area}|${v.date}`;paintWx(s);d.append(s);return d;
@@ -579,12 +609,12 @@ async function loadWeather(rows){
 
 // Hinweis nur, wenn nicht die laufende Saison angezeigt wird
 function hint(){$("seasonHint").hidden=season===seasonOf(today())||tab==="add"||tab==="set"}
-// Kurzer Schneefall nach dem Speichern
-function snow(){
+// Kurzer Schneefall (im Sommer Sonnen) nach dem Speichern
+function snow(so){
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
  for(let i=0;i<28;i++){
-  const f=el("span","❄\uFE0E","snowfall"),from=innerHeight*(.05+Math.random()*.25);
-  f.setAttribute("aria-hidden","true");f.style.left=Math.random()*96+"%";f.style.fontSize=11+Math.random()*14+"px";
+  const f=el("span",so?"☀\uFE0E":"❄\uFE0E","snowfall"),from=innerHeight*(.05+Math.random()*.25);
+  f.setAttribute("aria-hidden","true");if(so)f.style.color="var(--so)";f.style.left=Math.random()*96+"%";f.style.fontSize=11+Math.random()*14+"px";
   document.body.append(f);
   f.animate([{transform:`translateY(${from}px)`,opacity:0},{opacity:1,offset:.15},{opacity:.9,offset:.7},{transform:`translate(${Math.random()*60-30}px,${from+innerHeight*.5}px) rotate(${Math.random()*360-180}deg)`,opacity:0}],{duration:1400+Math.random()*600,delay:Math.random()*400,fill:"both",easing:"ease-in"}).onfinish=()=>f.remove();
  }
@@ -601,37 +631,40 @@ function render(){
  const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
  const listed=only?rows.filter(v=>v.people.includes(only)):rows;
  $("only").hidden=!only;if(only)$("only").textContent=`Nur ${PEOPLE[only].n}  ✕`;
+ const ski=rows.filter(v=>!isSo(v.date)),nowSo=season===seasonOf(today())&&isSo(today());$("soKey").hidden=ski.length===rows.length;
  let sumAll=0,passAll=0,allSet=true;winners=[];
  for(const k in PEOPLE){
   const mine=rows.filter(v=>v.people.includes(k)),sum=mine.reduce((s,v)=>s+cost(v,k),0),price=+(passes[season]?.[k])||0,x=stat[k];
   sumAll+=sum;passAll+=price;if(price&&sum>=price)winners.push(k);if(!price)allSet=false;
-  x.info.textContent=`${mine.length} ${mine.length===1?"Skitag":"Skitage"}`;x.total.textContent=chf(sum);
+  x.info.textContent=tally(mine,"\n");avatar(x.av,k,isSo(today()));x.total.textContent=chf(sum);
   const won=price>0&&sum>=price;x.card.classList.toggle("won",won);x.tag.hidden=!won;
-  x.i.style.width=price?Math.min(100,sum/price*100)+"%":"0";x.i.className=price&&sum>=price?"ok":"";
-  x.res.className="goal"+(!price?" none":won?" ok":"");x.path.setAttribute("d",won?CHECK:FLAKE);
-  const miss=`${chf(price-sum)} bis zum Ziel`,est=price&&!won?left(price-sum,sum,mine.length,PEOPLE[k].t):"";
+  const soSum=mine.filter(v=>isSo(v.date)).reduce((s,v)=>s+cost(v,k),0),full=Math.max(price,sum);
+  x.i.style.width=price?(sum-soSum)/full*100+"%":"0";x.s.style.width=price?soSum/full*100+"%":"0";x.i.className=(won?"ok":"")+(soSum?" cut":"");
+  x.res.className="goal"+(!price?" none":won?" ok":"");x.path.setAttribute("d",won?CHECK:nowSo?SUN[0]:FLAKE);
+  const miss=`${chf(price-sum)} bis zum Ziel`,est=price&&!won?left(price-sum,mine,k,nowSo):"";
   x.goal.textContent=!price?"Noch kein Preis":won?"Karte herausgefahren":est||miss;
   x.sub.textContent=!price?"In den Einstellungen erfassen":won?`${chf(sum-price)} gespart`:est?miss:"";
   if(document.activeElement!==x.inp)x.inp.value=price||"";
  }
  heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
  $("pctText").textContent=allSet?"herausgefahren":"Preise fehlen";
- const days=k=>rows.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
+ const days=k=>ski.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
  for(const k in pp){
-  const x=pp[k],n=days(k),at=a=>rows.filter(v=>v.area===a&&v.people.includes(k)).length;
+  const x=pp[k],n=days(k),at=a=>ski.filter(v=>v.area===a&&v.people.includes(k)).length;
   x.n.textContent=n;x.word.textContent=n===1?" Skitag":" Skitage";x.bar.style.width=n/most*100+"%";
   // Von links nach rechts in der Reihenfolge der Skitage; gleiche Gebiete hintereinander bilden ein Stück
-  const runs=[];for(const v of rows.filter(v=>v.people.includes(k)).reverse()){if(runs.at(-1)?.a===v.area)runs.at(-1).c++;else runs.push({a:v.area,c:1})}
+  const runs=[];for(const v of ski.filter(v=>v.people.includes(k)).reverse()){if(runs.at(-1)?.a===v.area)runs.at(-1).c++;else runs.push({a:v.area,c:1})}
   x.bar.replaceChildren(...runs.map(r=>{const i=el("i");i.dataset.area=r.a;i.style.background=AREAS[r.a].c;i.style.flexGrow=r.c;return i}));
   x.track.setAttribute("aria-label",Object.keys(AREAS).map(a=>`${AREAS[a].n} ${at(a)}`).join(", "));
  }
- pie(rows);celebrate();
- $("count").textContent=listed.length?`${listed.length} ${listed.length===1?"Skitag":"Skitage"} in dieser Saison · Zum Bearbeiten oder Löschen nach links wischen`:"";
+ pie(ski);celebrate();
+ $("count").textContent=listed.length?`${tally(listed)} in dieser Saison · Zum Bearbeiten oder Löschen nach links wischen`:"";
  const items=listed.map(v=>{
   const li=el("li",null,"cell"),stripe=el("span",null,"stripe"),info=el("div",null,"info"),acts=el("div",null,"acts");
   const total=v.people.reduce((s,k)=>s+cost(v,k),0);
   stripe.style.background=AREAS[v.area].c;
-  info.append(el("strong",AREAS[v.area].n),dayLine(v),crew(v.people));
+  const name=el("strong",AREAS[v.area].n);if(isSo(v.date)){name.append(" ");name.insertAdjacentHTML("beforeend",SUNNY);name.lastChild.setAttribute("aria-label","Sommerfahrt")}
+  info.append(name,dayLine(v),crew(v.people,isSo(v.date)));
   const sure=delId===v.id,e=iconBtn("Bearbeiten",PENCIL),d=sure?el("button","Löschen?","del sure"):iconBtn("Löschen",TRASH,"del");
   e.onclick=()=>startEdit(v);
   d.onclick=async()=>{if(delId!==v.id){delId=v.id;render();return}delId=null;try{await db.doc("visits/"+v.id).delete();if(editId===v.id)resetForm()}catch(x){$("status").textContent="Löschen fehlgeschlagen.";render()}};
@@ -701,7 +734,7 @@ $("form").onsubmit=async e=>{
   const s=seasonOf(data.date);
   if(!passes[s]?.rates)await db.doc("passes/"+s).set({...passes[s],rates:ratesFor(s)});
   if(editId)await db.doc("visits/"+editId).set(data);else await db.collection("visits").add(data);
-  season=seasonOf(data.date);resetForm();show("add");render();$("msg").textContent="Gespeichert";snow();$("save").classList.add("done");setTimeout(()=>$("save").classList.remove("done"),1500);
+  season=seasonOf(data.date);resetForm();show("add");render();$("msg").textContent="Gespeichert";snow(isSo(data.date));$("save").classList.add("done");setTimeout(()=>$("save").classList.remove("done"),1500);
  }catch(x){$("msg").textContent="Speichern fehlgeschlagen. Hast du Schreibrechte?"}
  busy=false;$("save").disabled=false;
 };
@@ -752,7 +785,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 01.01.2027 14:31 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 01.01.2027 14:54 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();

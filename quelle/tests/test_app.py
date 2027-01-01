@@ -121,6 +121,39 @@ with sync_playwright() as p:
         seite.wait_for_timeout(800); seite.screenshot(path="/tmp/hinweis.png")
     print("Saisonwahl: ok")
 
+    # Sommer: Mai bis Oktober zählt mit Sommerpreis zur Karte vom Winter davor, aber nicht als Skitag
+    seite.clock.set_fixed_time("2027-10-31T12:00:00")
+    oeffnen()
+    expect(seite.locator("#areas .tile:visible")).to_have_count(2)
+    expect(seite.locator("#areaHead")).to_have_text("Bergbahn")
+    erfassen("holzegg", "2027-10-31")
+    expect(seite.locator("#msg")).to_have_text("Gespeichert")
+    seite.click("[data-tab=pass]")
+    expect(seite.locator("#stats .mut").first).to_have_text("4 Skitage\n1 Sommerfahrt", use_inner_text=True)
+    expect(seite.locator("#stats .total").first).to_have_text("242 Fr.")
+    expect(seite.locator("#stats .goal strong").first).to_contain_text("Sommerfahrten")
+    # Ohne Sommerbild erscheint das Winterbild
+    if not os.path.exists(os.path.join(WURZEL, "avatar-sommer-mami.jpg")):
+        expect(seite.locator("#stats .av").first).to_have_attribute("src", "avatar-winter-mami.jpg")
+    seite.click("[data-tab=stats]")
+    expect(seite.locator(".pp .mut").first).to_have_text("4 Skitage")
+    seite.click("[data-tab=list]")
+    expect(seite.locator("#list .sunny")).to_have_count(1)
+    expect(seite.locator("#list .sum").first).to_have_text("50 Fr.")
+    seite.click("[data-tab=set]"); seite.click("[data-go=prices]"); seite.click("[data-price=day]")
+    expect(seite.locator("#ratesSo input").first).to_have_value("20")
+    seite.locator("#ratesSo input").first.fill("22"); seite.keyboard.press("Tab")
+    seite.click("[data-tab=list]")
+    expect(seite.locator("#list .sum").first).to_have_text("54 Fr.")
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    # Wechsel auf ein Winterdatum: Brunni-Haggenegg ist zurück, ab November gilt die neue Saison
+    seite.click("[data-tab=add]"); seite.fill("#date", "2027-11-01")
+    expect(seite.locator("#areas .tile:visible")).to_have_count(3)
+    seite.check("input[value=brunni]"); seite.fill("#date", "2027-10-30")
+    expect(seite.locator("input[value=brunni]")).not_to_be_checked()
+    assert seite.evaluate("[seasonOf('2027-10-31'),seasonOf('2027-11-01'),isSo('2027-04-30'),isSo('2027-05-01')].join()") == "2026-27,2027-28,false,true"
+    print("Sommer: ok")
+
     for tab in ["pass", "stats", "set", "add"]:
         seite.click(f"[data-tab={tab}]")
     assert not fehler, fehler
