@@ -56,6 +56,12 @@ label.cell{cursor:pointer}
 /* Bergpanorama füllt den unteren Teil der Kachel */
 .tile svg{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:66px;transform-origin:bottom}
 .tile .rock{fill:var(--c)}.tile .back{fill:color-mix(in oklab,var(--c),white 45%)}.tile .snow{fill:color-mix(in oklab,var(--c),white 82%)}.tile .trees{fill:color-mix(in oklab,var(--c),black 45%)}.tile path{transition:fill .3s}
+/* Winter: leichter Schneefall in der Kachel, beginnt unter dem Namen */
+.drift{position:absolute;inset:48px 0 0;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}.so .drift{display:none}
+.drift i{position:absolute;top:-6px;border-radius:50%;background:color-mix(in oklab,var(--c),white 62%);transition:background .3s;animation:drift 7s linear infinite}
+.tile:has(:checked) .drift i{background:#fff}@media (prefers-color-scheme:dark){.drift i{background:rgb(255 255 255 / .85)}}
+@keyframes drift{50%{transform:translate(4px,38px)}to{transform:translate(-2px,76px)}}
+@media (prefers-reduced-motion:reduce){.drift{display:none}}
 /* Sommer: Sonne und Wiese statt Schnee */
 .tile .sun,.tile .meadow{display:none}#areas.so{grid-template-columns:repeat(2,minmax(0,1fr))}.so .tile svg{overflow:visible}
 .so .tile .sun{display:inline;fill:oklch(0.85 0.16 88)}.so .tile .meadow{display:inline;fill:oklch(0.7 0.15 138)}
@@ -346,7 +352,9 @@ const PEAKS=[["back","M40 66 73.5 25.5Q77 21.5 80.5 25.5L114 66Z"],["snow","M64.
 for(const k in AREAS){
  const l=el("label",null,"tile"),i=el("input"),s=document.createElementNS("http://www.w3.org/2000/svg","svg");
  i.type="radio";i.name="area";i.value=k;i.required=true;s.setAttribute("viewBox","0 0 114 66");s.setAttribute("preserveAspectRatio","xMidYMax meet");s.setAttribute("aria-hidden","true");s.innerHTML=PEAKS;
- l.style.setProperty("--c",AREAS[k].c);l.append(i,s,el("span",AREAS[k].n));$("areas").append(l);
+ l.style.setProperty("--c",AREAS[k].c);const drift=el("span",null,"drift"),nr=$("areas").children.length;drift.setAttribute("aria-hidden","true");
+ for(let j=0;j<9;j++){const f=el("i"),d=6+(j*5+nr)%4;f.style.cssText=`left:${5+j*10.5+(j*7+nr*3)%5}%;width:${j%3?3:4}px;height:${j%3?3:4}px;animation-duration:${d}s;animation-delay:-${(j*3.7+nr*1.9)%d}s`;drift.append(f)}
+ l.append(i,s,drift,el("span",AREAS[k].n));$("areas").append(l);
 }for(const k in PEOPLE){
  const l=el("label",null,"face"),i=el("input"),img=el("img");
  i.type="checkbox";i.name="who";i.value=k;i.setAttribute("aria-label",PEOPLE[k].n);avatar(img,k,isSo(today()));img.alt="";
@@ -790,7 +798,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 01.01.2027 18:58 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 01.01.2027 19:04 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();

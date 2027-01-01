@@ -57,6 +57,7 @@ with sync_playwright() as p:
         seite.click("#save")
 
     oeffnen()
+    expect(seite.locator("#areas .drift:not([hidden])").first).to_have_css("display", "block")
     erfassen("holzegg", "2026-12-20")
     expect(seite.locator("#msg")).to_have_text("Gespeichert")
     assert server_tage() == 1
@@ -134,6 +135,7 @@ with sync_playwright() as p:
     # Kein Schnee und keine Nacht im Sommer
     expect(seite.locator("#pct .night:visible")).to_have_count(0)
     expect(seite.locator("#areas .snow").first).to_have_css("display", "none")
+    expect(seite.locator("#areas .drift").first).to_have_css("display", "none")
     expect(seite.locator("#stats .goal strong").first).to_contain_text("Sommerfahrten")
     # Ohne Sommerbild erscheint das Winterbild
     if not os.path.exists(os.path.join(WURZEL, "avatar-sommer-mami.jpg")):
