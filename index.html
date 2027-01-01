@@ -140,7 +140,7 @@ label.cell{cursor:pointer}
 .pp .mut{font-weight:400}.pp .mut b{font-size:24px;line-height:1;color:var(--ink)}
 .pp .track{height:14px;margin-top:8px}
 .pp .parts{display:flex;gap:2px;height:100%;width:0;border-radius:99px;overflow:hidden;transition:width .6s cubic-bezier(.3,.8,.3,1)}
-.pp .parts i{flex:0 0 0;border-radius:4px;transition:flex-grow .6s cubic-bezier(.3,.8,.3,1)}
+.pp .parts i{flex:1 1 0;min-width:0;border-radius:4px}
 .key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:18px;font-size:13px}
 .key span{display:flex;align-items:center;gap:6px}.key i{width:10px;height:10px;border-radius:50%}
 /* ---- Skitage ---- */
@@ -527,9 +527,8 @@ new IntersectionObserver(e=>{if(e.at(-1).isIntersecting)countPct()}).observe(doc
 // Skitage pro Person, einmal aufgebaut und danach nur aktualisiert
 const pp={};
 for(const k in PEOPLE){
- const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),sum=el("span",null,"mut"),n=el("b"),word=el("span"),track=el("div",null,"track"),bar=el("div",null,"parts"),parts={};
- for(const a in AREAS){parts[a]=el("i");parts[a].style.background=AREAS[a].c;bar.append(parts[a])}
- img.src=`avatar-${k}.jpg`;img.alt="";track.setAttribute("role","img");sum.append(n,word);top.append(el("span",PEOPLE[k].n),sum);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,word,track,bar,parts};
+ const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),sum=el("span",null,"mut"),n=el("b"),word=el("span"),track=el("div",null,"track"),bar=el("div",null,"parts");
+ img.src=`avatar-${k}.jpg`;img.alt="";track.setAttribute("role","img");sum.append(n,word);top.append(el("span",PEOPLE[k].n),sum);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,word,track,bar};
 }
 const areaKey=el("div",null,"key mut");
 for(const a of Object.values(AREAS)){const s=el("span"),dot=el("i");dot.style.background=a.c;s.append(dot,a.kurz||a.n);areaKey.append(s)}
@@ -621,7 +620,9 @@ function render(){
  for(const k in pp){
   const x=pp[k],n=days(k),at=a=>rows.filter(v=>v.area===a&&v.people.includes(k)).length;
   x.n.textContent=n;x.word.textContent=n===1?" Skitag":" Skitage";x.bar.style.width=n/most*100+"%";
-  for(const a in AREAS){const c=at(a);x.parts[a].hidden=!c;x.parts[a].style.flexGrow=c}
+  // Von links nach rechts in der Reihenfolge der Skitage; gleiche Gebiete hintereinander bilden ein Stück
+  const runs=[];for(const v of rows.filter(v=>v.people.includes(k)).reverse()){if(runs.at(-1)?.a===v.area)runs.at(-1).c++;else runs.push({a:v.area,c:1})}
+  x.bar.replaceChildren(...runs.map(r=>{const i=el("i");i.dataset.area=r.a;i.style.background=AREAS[r.a].c;i.style.flexGrow=r.c;return i}));
   x.track.setAttribute("aria-label",Object.keys(AREAS).map(a=>`${AREAS[a].n} ${at(a)}`).join(", "));
  }
  pie(rows);celebrate();
@@ -751,7 +752,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 01.01.2027 13:57 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 01.01.2027 14:17 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();

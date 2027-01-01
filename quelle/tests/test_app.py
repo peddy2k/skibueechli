@@ -98,8 +98,14 @@ with sync_playwright() as p:
     assert server_tage() == 1
     print("Löschen: ok")
 
-    seite.evaluate("""const d=JSON.parse(localStorage.srv);d.passes.push({season:'2025-26',mami:1,daedi:1,nina:1});localStorage.srv=JSON.stringify(d)""")
+    seite.evaluate("""const d=JSON.parse(localStorage.srv);d.passes.push({season:'2025-26',mami:1,daedi:1,nina:1});
+        for(const [date,area] of [['2026-12-07','ybrig'],['2026-12-05','holzegg'],['2026-12-06','ybrig']])d.visits.push({id:date,date,area,people:['mami']});localStorage.srv=JSON.stringify(d)""")
     oeffnen()
+    # Gebiete in der Reihenfolge der Skitage, nicht nach Gebiet zusammengefasst
+    seite.click("[data-tab=stats]")
+    teile = seite.locator(".pp").first.locator(".parts i").evaluate_all("l=>l.map(i=>i.dataset.area+i.style.flexGrow)")
+    assert teile == ["holzegg1", "ybrig2", "holzegg1"], teile
+    print("Reihenfolge der Gebiete: ok")
     expect(seite.locator("header select")).to_have_count(0)
     seite.click("[data-tab=set]")
     seite.click("[data-go=season]")
