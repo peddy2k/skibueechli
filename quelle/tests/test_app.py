@@ -58,6 +58,7 @@ with sync_playwright() as p:
 
     oeffnen()
     expect(seite.locator("#areas .drift:not([hidden])").first).to_have_css("display", "block")
+    expect(seite.locator("html.summer")).to_have_count(0)
     erfassen("holzegg", "2026-12-20")
     expect(seite.locator("#msg")).to_have_text("Gespeichert")
     assert server_tage() == 1
@@ -132,7 +133,8 @@ with sync_playwright() as p:
     seite.click("[data-tab=pass]")
     expect(seite.locator("#stats .mut").first).to_have_text("4 Skitage\n1 Sommerfahrt", use_inner_text=True)
     expect(seite.locator("#stats .total").first).to_have_text("242 Fr.")
-    # Kein Schnee und keine Nacht im Sommer
+    # Kein Schnee und keine Nacht im Sommer, dazu der Sommerhintergrund
+    expect(seite.locator("html.summer")).to_have_count(1)
     expect(seite.locator("#pct .night:visible")).to_have_count(0)
     expect(seite.locator("#areas .snow").first).to_have_css("display", "none")
     expect(seite.locator("#areas .drift").first).to_have_css("display", "none")
