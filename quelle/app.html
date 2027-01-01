@@ -134,7 +134,7 @@ label.cell{cursor:pointer}
 .pp .track{height:14px;margin-top:8px}
 .pp .parts{display:flex;gap:2px;height:100%;width:0;border-radius:99px;overflow:hidden;transition:width .6s cubic-bezier(.3,.8,.3,1)}
 .pp .parts i{flex:1 1 0;min-width:0;border-radius:4px}
-.key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:18px;font-size:13px}
+.key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;margin-top:18px;font-size:13px}
 .key span{display:flex;align-items:center;gap:6px}.key i{width:10px;height:10px;border-radius:50%}
 /* ---- Skitage ---- */
 #list ul{list-style:none;margin:0 0 14px;padding-top:0;padding-bottom:0}
@@ -502,7 +502,7 @@ for(const k in PEOPLE){
  img.src=`avatar-${k}.jpg`;img.alt="";track.setAttribute("role","img");sum.append(n,word);top.append(el("span",PEOPLE[k].n),sum);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,word,track,bar};
 }
 const areaKey=el("div",null,"key mut");
-for(const a of Object.values(AREAS)){const s=el("span"),dot=el("i");dot.style.background=a.c;s.append(dot,a.kurz||a.n);areaKey.append(s)}
+for(const a of Object.values(AREAS)){const s=el("span"),dot=el("i");dot.style.background=a.c;s.append(dot,a.n);areaKey.append(s)}
 $("perPerson").append(areaKey);
 // Wetter am Skitag (Mittagswert, Open-Meteo); wird auf dem Gerät gemerkt
 const SPOTS={holzegg:[47.031,8.695,1400],brunni:[47.045,8.680,1250],ybrig:[47.012,8.790,1500]};
