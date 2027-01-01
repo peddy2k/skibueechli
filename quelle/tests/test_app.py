@@ -131,6 +131,9 @@ with sync_playwright() as p:
     seite.click("[data-tab=pass]")
     expect(seite.locator("#stats .mut").first).to_have_text("4 Skitage\n1 Sommerfahrt", use_inner_text=True)
     expect(seite.locator("#stats .total").first).to_have_text("242 Fr.")
+    # Kein Schnee und keine Nacht im Sommer
+    expect(seite.locator("#pct .night:visible")).to_have_count(0)
+    expect(seite.locator("#areas .snow").first).to_have_css("display", "none")
     expect(seite.locator("#stats .goal strong").first).to_contain_text("Sommerfahrten")
     # Ohne Sommerbild erscheint das Winterbild
     if not os.path.exists(os.path.join(WURZEL, "avatar-sommer-mami.jpg")):
