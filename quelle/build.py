@@ -137,7 +137,7 @@ h=h[:i]+"""
 // Datensicherung: alle Skitage aller Saisons als CSV für Excel (Schweiz: Semikolon, UTF-8 mit BOM)
 $("export").onclick=async()=>{
  $("exportMsg").textContent="";
- if(!visits.length){$("exportMsg").textContent="Noch keine Skitage erfasst.";return}
+ if(!visits.length){$("exportMsg").textContent="Noch keine Ausflüge erfasst.";return}
  const ids=Object.keys(PEOPLE);
  const rows=[["Saison","Datum","Skigebiet",...ids.map(k=>PEOPLE[k].n+" (Fr.)"),"Total (Fr.)"]];
  for(const v of [...visits].sort((a,b)=>a.date.localeCompare(b.date)))

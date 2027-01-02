@@ -90,6 +90,14 @@ with sync_playwright() as p:
     expect(seite.locator("main.ghost")).to_have_count(0)
     expect(seite.locator("#pctSnow circle")).to_have_count(26)
     expect(seite.locator("#pctSnow")).to_have_css("display", "inline")
+    # Gondelbild nach Sonnenstand: Zeiten in UTC, im Winter früher dunkel als im Sommer
+    zeiten = ["2026-12-21T06:00Z", "2026-12-21T07:10Z", "2026-12-21T11:00Z", "2026-12-21T15:35Z", "2026-12-21T17:00Z",
+              "2027-07-01T02:00Z", "2027-07-01T03:40Z", "2027-07-01T17:00Z", "2027-07-01T19:20Z", "2027-07-01T21:00Z"]
+    stand = seite.evaluate("l=>l.map(t=>tageszeit(Date.parse(t))||'nacht').join()", zeiten)
+    assert stand == "nacht,morgen,tag,abend,nacht,nacht,morgen,tag,abend,nacht", stand
+    expect(seite.locator("#pct")).to_have_attribute("data-zeit", "tag")
+    expect(seite.locator("#pct .nacht:visible")).to_have_count(0)
+    print("Tageszeit im Gondelbild: ok")
     expect(seite.locator("#stats .bar").first).to_have_attribute("aria-label", "Holzegg 1, Brunni-Haggenegg 1, Hoch-Ybrig 0")
     expect(seite.locator("#stats .mut").first).to_have_text("2 Skitage")
     expect(seite.locator("#stats .parts").first.locator("i:visible")).to_have_count(2)
@@ -138,9 +146,9 @@ with sync_playwright() as p:
     seite.click("[data-tab=pass]")
     expect(seite.locator("#stats .mut").first).to_have_text("4 Skitage\n1 Wandertag", use_inner_text=True)
     expect(seite.locator("#stats .total").first).to_have_text("242 Fr.")
-    # Kein Schnee und keine Nacht im Sommer, dazu der Sommerhintergrund
+    # Kein Schnee im Sommer und mittags keine Nacht, dazu der Sommerhintergrund
     expect(seite.locator("html.summer")).to_have_count(1)
-    expect(seite.locator("#pct .night:visible")).to_have_count(0)
+    expect(seite.locator("#pct .nacht:visible")).to_have_count(0)
     expect(seite.locator("#pctSnow").first).to_have_css("display", "none")
     expect(seite.locator("#areas .snow").first).to_have_css("display", "none")
     expect(seite.locator("#areas .drift").first).to_have_css("display", "none")
