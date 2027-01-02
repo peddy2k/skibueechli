@@ -157,7 +157,7 @@ label.cell{cursor:pointer}
 .key span{display:flex;align-items:center;gap:6px}.key i{width:10px;height:10px;border-radius:50%}
 /* ---- Skitage ---- */
 #list ul{list-style:none;margin:0 0 14px;padding-top:0;padding-bottom:0}
-#list h2{margin-top:18px}#list h2:first-child{margin-top:0}
+#list h2{display:flex;justify-content:space-between;gap:12px;margin-top:18px}#list h2:first-child{margin-top:0}
 #list li{display:block;padding:0}
 #list .swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 #list .swipe::-webkit-scrollbar{display:none}
@@ -664,9 +664,9 @@ function render(){
    if(swipe.scrollLeft>8)document.querySelectorAll("#list .swipe").forEach(o=>{if(o!==swipe&&o.scrollLeft)o.scrollTo({left:0,behavior:"smooth"})});
    else if(delId===v.id&&swipe.dataset.was){delId=null;render()}
    if(swipe.scrollLeft>8)swipe.dataset.was=1};
-  return [v.date.slice(0,7),li]});
+  return [v.date.slice(0,7),li,v]});
  const months=[];let month="",ul;
- for(const [m,li] of items){if(m!==month){month=m;ul=el("ul",null,"group");months.push(el("h2",new Date(m+"-15T12:00").toLocaleDateString("de-CH",{month:"long",year:"numeric"})),ul)}ul.append(li)}
+ for(const [m,li] of items){if(m!==month){month=m;ul=el("ul",null,"group");const h=el("h2");h.append(el("span",new Date(m+"-15T12:00").toLocaleDateString("de-CH",{month:"long",year:"numeric"}))," ",el("span",tally(items.filter(i=>i[0]===m).map(i=>i[2]))));months.push(h,ul)}ul.append(li)}
  if(!items.length){ul=el("ul",null,"group");ul.append(el("li",loaded?"Noch keine Skitage in dieser Saison.":"Noch nicht geladen.","cell mut"));months.push(ul)}
  $("list").replaceChildren(...months);
  loadWeather(listed);
