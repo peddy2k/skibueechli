@@ -27,7 +27,9 @@ input,select,button{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 @keyframes splash-out{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash img,#splash b{animation:none}}
 /* ---- Erfassen ---- */
-main{max-width:600px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+/* Abstand des Menüs zum unteren Rand: knapp über dem Strich des iPhones */
+:root{--nb:max(14px,env(safe-area-inset-bottom) - 12px)}
+main{max-width:600px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(96px + var(--nb))}
 header{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:16px}
 h1{font-size:34px;letter-spacing:-.02em;margin:0}
 #seasonHint{font-size:13px;font-weight:600;color:var(--mut);background:var(--card);border-radius:99px;padding:6px 12px;white-space:nowrap}
@@ -98,7 +100,7 @@ label.cell{cursor:pointer}
 #days>.on{background:var(--acc);color:var(--on)}
 #days input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
 #days>:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
-#dock{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:calc(96px + env(safe-area-inset-bottom));width:min(568px,calc(100% - 32px));display:flex;flex-direction:column;align-items:stretch;gap:8px;pointer-events:none}
+#dock{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:calc(82px + var(--nb));width:min(568px,calc(100% - 32px));display:flex;flex-direction:column;align-items:stretch;gap:8px;pointer-events:none}
 #dock>*{pointer-events:auto;margin:0}
 #dock #msg{align-self:center;background:var(--card);border-radius:18px;padding:6px 14px;box-shadow:var(--g-shadow)}
 #dock #msg:empty{display:none}
@@ -175,7 +177,7 @@ label.cell{cursor:pointer}
 #list button.sure{background:var(--bad);color:var(--on)}
 #list button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 /* ---- Optionen ---- */
-[data-sub=root]:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+[data-sub=root]:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 176px - env(safe-area-inset-top) - var(--nb));min-height:calc(100dvh - 176px - env(safe-area-inset-top) - var(--nb))}
 .season-row{width:100%;text-align:left}.season-row[aria-pressed=true]::after{content:"✓";color:var(--acc);font-weight:700;font-size:20px}
 .row-nav{width:100%;text-align:left;justify-content:flex-start;min-height:60px}
 .row-nav~.row-nav::before{left:62px}
@@ -217,7 +219,7 @@ nav,#logout,#newSeason,#delSeason,#cancel{position:relative}
 nav::before,#logout::before,#newSeason::before,#delSeason::before,#cancel::before,#save::before,.lens::before{content:"";position:absolute;inset:0;border:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--g-rim),var(--g-rim2) 30%,var(--g-edge) 50%,var(--g-rim2) 70%,var(--g-rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 #logout:active,#newSeason:active,#delSeason:active,#cancel:active,#save:active{scale:1.04}
 #logout,#newSeason,#delSeason,#cancel,#save{transition:scale .35s cubic-bezier(.3,1.6,.5,1)}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 16px));display:flex;padding:5px;--r:32px;border-radius:var(--r);touch-action:none;-webkit-user-select:none;user-select:none}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--nb);width:min(440px,calc(100% - 16px));display:flex;padding:5px;--r:32px;border-radius:var(--r);touch-action:none;-webkit-user-select:none;user-select:none}
 nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:calc(var(--r) - 5px);font-size:11px;font-weight:600}
 nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 .snowfall{position:fixed;top:0;z-index:20;pointer-events:none;color:oklch(0.68 0.1 245);line-height:1}
