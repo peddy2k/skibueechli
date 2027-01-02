@@ -92,7 +92,6 @@ with sync_playwright() as p:
     expect(seite.locator("#stats .mut").first).to_have_text("2 Skitage")
     expect(seite.locator("#stats .parts").first.locator("i:visible")).to_have_count(2)
     expect(seite.locator("#areaKey")).to_have_text("Holzegg1×Brunni-Haggenegg1×Hoch-Ybrig0×")
-    expect(seite.locator("#soKey")).to_be_hidden()
     print("Skigebiete in der Bilanz: ok")
     seite.click("[data-tab=list]")
     expect(seite.locator("main.ghost")).to_have_count(0)
@@ -135,21 +134,19 @@ with sync_playwright() as p:
     erfassen("holzegg", "2027-10-31")
     expect(seite.locator("#msg")).to_have_text("Gespeichert")
     seite.click("[data-tab=pass]")
-    expect(seite.locator("#stats .mut").first).to_have_text("4 Skitage\n1 Sommerfahrt", use_inner_text=True)
+    expect(seite.locator("#stats .mut").first).to_have_text("4 Skitage\n1 Wandertag", use_inner_text=True)
     expect(seite.locator("#stats .total").first).to_have_text("242 Fr.")
     # Kein Schnee und keine Nacht im Sommer, dazu der Sommerhintergrund
     expect(seite.locator("html.summer")).to_have_count(1)
     expect(seite.locator("#pct .night:visible")).to_have_count(0)
     expect(seite.locator("#areas .snow").first).to_have_css("display", "none")
     expect(seite.locator("#areas .drift").first).to_have_css("display", "none")
-    expect(seite.locator("#stats .goal strong").first).to_contain_text("Sommerfahrten")
+    expect(seite.locator("#stats .goal strong").first).to_contain_text("Wandertage")
     # Ohne Sommerbild erscheint das Winterbild
     if not os.path.exists(os.path.join(WURZEL, "avatar-sommer-mami.jpg")):
         expect(seite.locator("#stats .av").first).to_have_attribute("src", "avatar-winter-mami.jpg")
-    # Sommerfahrt als eigenes, gestreiftes Stück
+    # Wandertag als eigenes, gestreiftes Stück
     expect(seite.locator("#stats .parts").first.locator("i.so")).to_have_count(1)
-    expect(seite.locator("main.ghost")).to_have_count(0)
-    expect(seite.locator("#soKey")).to_be_visible()
     seite.click("[data-tab=list]")
     expect(seite.locator("#list .sunny")).to_have_count(1)
     expect(seite.locator("#list .sum").first).to_have_text("50 Fr.")

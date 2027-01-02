@@ -115,15 +115,14 @@ label.cell{cursor:pointer}
 .p label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .p input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
 .ph{display:flex;flex-direction:column;gap:2px}
-/* Länge: Anteil der Karte; Farben: Skigebiete in der Reihenfolge der Tage, Sommerfahrten gestreift */
+/* Länge: Anteil der Karte; Farben: Skigebiete in der Reihenfolge der Tage, Wandertage gestreift */
 .bar{height:14px;background:var(--fill);border-radius:99px;overflow:hidden;margin:12px 0}
 .parts{display:flex;gap:2px;height:100%;width:0;border-radius:99px;overflow:hidden}
 .parts i{flex:1 1 0;min-width:0;border-radius:4px;background:var(--c)}
-.parts i.so,#soKey i{background:repeating-linear-gradient(135deg,var(--c) 0 4px,color-mix(in oklab,var(--c),white 55%) 4px 7px)}
+.parts i.so{background:repeating-linear-gradient(135deg,var(--c) 0 4px,color-mix(in oklab,var(--c),white 55%) 4px 7px)}
 #areaKey{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 6px;font-size:min(12px,3.1vw);white-space:nowrap}
-#areaKey span,#soKey{display:flex;align-items:center;gap:.35em}#areaKey b{color:var(--ink);font-variant-numeric:tabular-nums}
+#areaKey span{display:flex;align-items:center;gap:.35em}#areaKey b{color:var(--ink);font-variant-numeric:tabular-nums}
 #areaKey i{flex:none;width:.7em;height:.7em;border-radius:50%;background:var(--c)}
-#soKey{--c:var(--mut);justify-content:center;font-size:12px;margin-top:8px}#soKey i{width:22px;height:10px;border-radius:4px}
 .goal{display:flex;align-items:center;gap:12px;padding-right:22px;--k:var(--acc)}.goal.ok{--k:var(--good)}.goal.none{--k:var(--mut)}
 .goal svg{flex:none;width:36px;height:36px;padding:5px;border-radius:50%;color:var(--k);background:color-mix(in oklab,var(--k) 14%,transparent);fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.goal.ok svg{padding:8px;stroke-width:2}
 .goal strong,.goal small{display:block}.goal small{font-size:14px;color:var(--mut)}
@@ -269,7 +268,6 @@ html,body{overscroll-behavior-y:contain}
 <div class="group" id="pct"><svg viewBox="0 0 358 126" role="img" aria-labelledby="pctNum pctText"><defs><linearGradient id="skiNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1030"/><stop offset=".65" stop-color="#2c2560"/><stop offset="1" stop-color="#8a4a63"/></linearGradient><g id="skiHut"><rect x="-16" y="-20" width="32" height="20" rx="2" style="fill:var(--hut,#5a4a78)"/><path d="M-22 -17 0 -36 22 -17Z" style="fill:var(--roof,#2b2450)"/><path d="M-11 -26.5 0 -36 11 -26.5 6 -28 0 -25 -6 -28Z" style="fill:var(--cap,#fff)"/><rect x="-11" y="-14" width="8" height="8" rx="1" fill="#ffd86b"/><rect x="3" y="-13" width="8" height="13" rx="1.5" style="fill:var(--roof,#2b2450)"/></g></defs><rect width="358" height="126" fill="url(#skiNight)"/><g class="night" fill="#fff"><circle cx="135" cy="20" r="1.2"/><circle cx="182" cy="36" r="0.9"/><circle cx="232" cy="14" r="1.1"/><circle cx="278" cy="70" r="0.8"/><circle cx="160" cy="60" r="0.8"/><circle cx="208" cy="8" r="0.7"/><circle cx="348" cy="82" r="0.9"/></g><g class="night"><circle cx="256" cy="20" r="9" fill="#f6edd0"/><circle cx="260" cy="17" r="8" fill="#171a44"/></g><g class="summer"><circle cx="252" cy="22" r="17" fill="#ffd84d" opacity=".3"/><circle cx="252" cy="22" r="11" fill="#ffd033"/><path d="M152 34a6 6 0 0 1 1-12 9 9 0 0 1 17-2 7 7 0 0 1 5 14ZM200 20a4 4 0 0 1 1-8 6 6 0 0 1 11-1 5 5 0 0 1 3 9Z" fill="#fff" opacity=".9"/></g><path d="M0 126V96L70 78 120 98 200 62 250 90 310 44 358 50V126Z" class="far" fill="#463a78"/><path d="M0 126V106C60 100 100 118 180 112S270 90 300 50C320 43 345 46 358 52V126Z" class="near" fill="#c9cbee"/><g class="summer"><g fill="#fff"><circle cx="112" cy="121" r="1.5"/><circle cx="206" cy="117" r="1.5"/><circle cx="246" cy="112" r="1.5"/><circle cx="312" cy="84" r="1.5"/><circle cx="340" cy="104" r="1.5"/></g><g fill="#ffd84d"><circle cx="132" cy="119" r="1.5"/><circle cx="222" cy="121" r="1.5"/><circle cx="300" cy="110" r="1.5"/><circle cx="330" cy="72" r="1.5"/></g><g fill="#e8568a"><circle cx="54" cy="118" r="1.5"/><circle cx="232" cy="110" r="1.5"/><circle cx="318" cy="118" r="1.5"/></g></g><path d="M62.2 108 68 92 73.8 108Z" fill="#2f2b66"/><path d="M145.3 114 150 101 154.7 114Z" fill="#2f2b66"/><path d="M156.2 115 163 96 169.8 115Z" fill="#2f2b66"/><path d="M257.0 101 262 87 267.0 101Z" fill="#2f2b66"/><path d="M339.9 57 346 40 352.1 57Z" fill="#2f2b66"/><path d="M71.4 111 80 87 88.6 111Z" fill="#1b1b45"/><path d="M87.9 113 94 96 100.1 113Z" fill="#1b1b45"/><path d="M166.6 118 176 92 185.4 118Z" fill="#1b1b45"/><path d="M263.7 103 272 80 280.3 103Z" fill="#1b1b45"/><path d="M279.2 89 285 73 290.8 89Z" fill="#1b1b45"/><path d="M347.1 63 355 41 362.9 63Z" fill="#1b1b45"/><path d="M0.8 120 8 100 15.2 120Z" fill="#1b1b45"/><path d="M42 86 314 32" stroke="#c9c6e8" stroke-width="1.6"/><use href="#skiHut" x="30" y="106"/><use href="#skiHut" x="324" y="48"/><g id="cabin" transform="translate(42 86)"><circle r="3.5" fill="#c9c6e8"/><path d="M0 0V12" stroke="#c9c6e8" stroke-width="2.5"/><rect x="-17" y="11" width="34" height="27" rx="10" fill="#e8663c"/><rect x="-12" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/><rect x="1.5" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/></g><text id="pctNum" x="18" y="46">–</text><text id="pctText" x="20" y="65"></text></svg></div>
 <div id="stats"></div>
 <div class="mut" id="areaKey"></div>
-<div class="mut" id="soKey" hidden><i></i>Gestreift: Sommerfahrten</div>
 </div>
 <div data-view="set" hidden>
 <div data-sub="root">
@@ -323,7 +321,7 @@ function avatar(img,k,so){
  img.onerror=()=>{img.onerror=null;if(f.includes("sommer")){noPic.add(k);avatar(img,k,false)}};img.src=f;
 }
 const tally=(rows,sep=", ")=>{const so=rows.filter(v=>isSo(v.date)).length,ski=rows.length-so,t=[];
- if(ski||!so)t.push(`${ski} ${ski===1?"Skitag":"Skitage"}`);if(so)t.push(`${so} ${so===1?"Sommerfahrt":"Sommerfahrten"}`);return t.join(sep)};
+ if(ski||!so)t.push(`${ski} ${ski===1?"Skitag":"Skitage"}`);if(so)t.push(`${so} ${so===1?"Wandertag":"Wandertage"}`);return t.join(sep)};
 // Saison läuft wie die Jahreskarte von November bis Oktober
 const seasonOf=iso=>{const y=+iso.slice(0,4),s=+iso.slice(5,7)>=11?y:y-1;return s+"-"+String(s+1).slice(2)};
 const label=s=>s.replace("-","/");
@@ -473,11 +471,11 @@ function iconBtn(name,paths,cls){
  for(const d of paths){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);s.append(p)}
  b.append(s);return b;
 }
-// Restliche Skitage oder im Sommer Sommerfahrten, gerechnet mit dem bisherigen Durchschnittspreis
+// Restliche Skitage oder im Sommer Wandertage, gerechnet mit dem bisherigen Durchschnittspreis
 function left(rest,mine,k,so){
  const own=mine.filter(v=>isSo(v.date)===so),areas=Object.keys(AREAS).filter(a=>!so||AREAS[a].so);
  const avg=own.length?own.reduce((t,v)=>t+cost(v,k),0)/own.length:areas.reduce((t,a)=>t+price(season,a,PEOPLE[k].t+(so?"So":"")),0)/areas.length;
- if(!avg)return "";const n=Math.ceil(rest/avg);return `Noch ca. ${n} ${so?(n===1?"Sommerfahrt":"Sommerfahrten"):n===1?"Skitag":"Skitage"}`;
+ if(!avg)return "";const n=Math.ceil(rest/avg);return `Noch ca. ${n} ${so?(n===1?"Wandertag":"Wandertage"):n===1?"Skitag":"Skitage"}`;
 }
 let winners=[];
 function celebrate(){
@@ -624,7 +622,7 @@ function render(){
  const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
  const listed=only?rows.filter(v=>v.people.includes(only)):rows;
  $("only").hidden=!only;if(only)$("only").textContent=`Nur ${PEOPLE[only].n}  ✕`;
- const nowSo=season===seasonOf(today())&&isSo(today());$("soKey").hidden=!rows.some(v=>isSo(v.date));
+ const nowSo=season===seasonOf(today())&&isSo(today());
  let sumAll=0,passAll=0,allSet=true;winners=[];
  for(const k in PEOPLE){
   const mine=rows.filter(v=>v.people.includes(k)),sum=mine.reduce((s,v)=>s+cost(v,k),0),price=+(passes[season]?.[k])||0,x=stat[k];
@@ -651,7 +649,7 @@ function render(){
   const li=el("li",null,"cell"),stripe=el("span",null,"stripe"),info=el("div",null,"info"),acts=el("div",null,"acts");
   const total=v.people.reduce((s,k)=>s+cost(v,k),0);
   stripe.style.background=AREAS[v.area].c;
-  const name=el("strong",AREAS[v.area].n);if(isSo(v.date)){name.append(" ");name.insertAdjacentHTML("beforeend",SUNNY);name.lastChild.setAttribute("aria-label","Sommerfahrt")}
+  const name=el("strong",AREAS[v.area].n);if(isSo(v.date)){name.append(" ");name.insertAdjacentHTML("beforeend",SUNNY);name.lastChild.setAttribute("aria-label","Wandertag")}
   info.append(name,dayLine(v),crew(v.people,isSo(v.date)));
   const sure=delId===v.id,e=iconBtn("Bearbeiten",PENCIL),d=sure?el("button","Löschen?","del sure"):iconBtn("Löschen",TRASH,"del");
   e.onclick=()=>startEdit(v);
@@ -743,7 +741,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 02.01.2027 12:57 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 02.01.2027 13:01 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
