@@ -103,8 +103,26 @@ with sync_playwright() as p:
     expect(seite.locator("#stats .parts").first.locator("i:visible")).to_have_count(2)
     expect(seite.locator("#areaKey")).to_have_text("Holzegg1×Brunni-Haggenegg1×Hoch-Ybrig0×")
     print("Skigebiete in der Bilanz: ok")
+    # Liste einer Person zeigt deren Betrag, ohne Filter den der Familie
     seite.click("[data-tab=list]")
     expect(seite.locator("main.ghost")).to_have_count(0)
+    familie = seite.evaluate("visits.map(v=>chf(v.people.reduce((s,k)=>s+cost(v,k),0))).sort()")
+    assert sorted(seite.locator("#list .sum").all_text_contents()) == familie
+    seite.click("[data-tab=pass]")
+    seite.locator("#stats .group").first.click()
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    expect(seite.locator("#only")).to_be_visible()
+    mami = seite.evaluate("visits.filter(v=>v.people.includes('mami')).map(v=>chf(cost(v,'mami'))).sort()")
+    assert sorted(seite.locator("#list .sum").all_text_contents()) == mami and mami != familie, (mami, familie)
+    seite.click("#only")
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    # Beim Bearbeiten steht im Knopf ein Häkchen statt des Plus
+    seite.locator("#list [aria-label=Bearbeiten]").first.evaluate("b=>b.click()")
+    expect(seite.locator("#save.edit")).to_have_count(1)
+    seite.click("#cancel")
+    expect(seite.locator("#save.edit")).to_have_count(0)
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    print("Betrag pro Person und Häkchen: ok")
 
     seite.locator("#list .swipe").first.evaluate("e=>e.scrollTo(999,0)")
     seite.locator("#list [aria-label=Löschen]").first.click()
@@ -132,6 +150,7 @@ with sync_playwright() as p:
     seite.click("[data-tab=list]")
     expect(seite.locator("main.ghost")).to_have_count(0)
     expect(seite.locator("#seasonHint")).to_have_text("Saison 2025/26")
+    expect(seite.locator("#priceSeason")).to_have_text("Preise für die Saison 2025/26")
     if os.environ.get("BILD"):
         seite.wait_for_timeout(800); seite.screenshot(path="/tmp/hinweis.png")
     print("Saisonwahl: ok")

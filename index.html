@@ -97,8 +97,8 @@ label.cell{cursor:pointer}
 .rates input,#jk input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
 .rates input{width:110px}
 .swap{display:grid}.swap svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,filter .2s,transform .2s}
-.swap svg:last-child,.done .swap svg:first-child{opacity:0;filter:blur(4px);transform:scale(.8)}
-.done .swap svg:last-child{opacity:1;filter:none;transform:none}
+.swap svg:last-child,.edit .swap svg:first-child,.done .swap svg:first-child{opacity:0;filter:blur(4px);transform:scale(.8)}
+.edit .swap svg:last-child,.done .swap svg:last-child{opacity:1;filter:none;transform:none}
 @media (prefers-reduced-motion:reduce){.swap svg{filter:none!important;transform:none!important;transition:opacity .2s!important}}
 #days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #days>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;border-radius:var(--radius);background:var(--card);box-shadow:inset 0 1px 0 var(--hi);font-weight:600;cursor:pointer;transition:scale .2s}
@@ -294,7 +294,7 @@ html,body{overscroll-behavior-y:contain}
 <button type="button" class="cell row-nav" id="export"><span class="badge" style="background:oklch(0.55 0.17 300)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span><span class="grow">Export</span></button></div>
 <div class="foot"><div class="mut" id="exportMsg" role="status"></div><div class="mut" id="about"></div><div class="mut credit">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div><button type="button" class="big" id="logout">Abmelden</button></div>
 </div>
-<div data-sub="prices" hidden><div class="seg-ctl" role="group" aria-label="Preisart"><button type="button" data-price="year" aria-pressed="true">Jahreskarte</button><button type="button" data-price="day" aria-pressed="false">Tageskarte</button></div><div data-pane="year"><h2>Pro Person in Fr.</h2><div class="group" id="jk"></div></div><div data-pane="day" hidden><div class="seg-ctl" role="group" aria-label="Winter oder Sommer"><button type="button" data-half="win" aria-pressed="true">Winter</button><button type="button" data-half="so" aria-pressed="false">Sommer</button></div><div data-rates="win"><h2>Pro Skigebiet in Fr.</h2><div id="rates"></div></div><div data-rates="so" hidden><h2>Pro Bergbahn in Fr., Mai bis Oktober</h2><div id="ratesSo"></div></div></div><h2>Preise gelten für die oben gewählte Saison.</h2></div>
+<div data-sub="prices" hidden><div class="seg-ctl" role="group" aria-label="Preisart"><button type="button" data-price="year" aria-pressed="true">Jahreskarte</button><button type="button" data-price="day" aria-pressed="false">Tageskarte</button></div><div data-pane="year"><h2>Pro Person in Fr.</h2><div class="group" id="jk"></div></div><div data-pane="day" hidden><div class="seg-ctl" role="group" aria-label="Winter oder Sommer"><button type="button" data-half="win" aria-pressed="true">Winter</button><button type="button" data-half="so" aria-pressed="false">Sommer</button></div><div data-rates="win"><h2>Pro Skigebiet in Fr.</h2><div id="rates"></div></div><div data-rates="so" hidden><h2>Pro Bergbahn in Fr., Mai bis Oktober</h2><div id="ratesSo"></div></div></div><h2 id="priceSeason"></h2></div>
 <div data-sub="season" hidden>
 <div class="group" id="seasonList"></div>
 <h2>Neue Saison, Preise werden übernommen</h2>
@@ -385,6 +385,7 @@ function syncForm(){
  const so=isSo(v);$("soHint").hidden=!so;$("areaHead").textContent=so?"Bergbahn":"Skigebiet";$("areas").classList.toggle("so",so);
  document.querySelectorAll("[name=area]").forEach(i=>{const off=so&&!AREAS[i.value].so;i.closest("label").hidden=off;if(off)i.checked=false});
  document.querySelectorAll("[name=who]").forEach(i=>avatar(i.nextElementSibling,i.value,so));
+ $("save").classList.toggle("edit",!!editId);
  h.setAttribute("aria-pressed",v===now);g.setAttribute("aria-pressed",v===prev);
 }
 function saveLabel(){
@@ -642,7 +643,7 @@ function render(){
  for(const r of rateInputs)if(document.activeElement!==r.i)r.i.value=price(season,r.a,r.type);
  const seasons=[...new Set([seasonOf(today()),season,...visits.map(v=>seasonOf(v.date)),...Object.keys(passes)])].sort().reverse();
  $("seasonList").replaceChildren(...seasons.map(s=>{const b=el("button",label(s),"cell season-row");b.type="button";b.setAttribute("aria-pressed",s===season);b.onclick=()=>{season=s;delId=null;render()};return b}));
- $("seasonNow").textContent=label(season);
+ $("seasonNow").textContent=label(season);$("priceSeason").textContent="Preise für die Saison "+label(season);
  $("seasonHint").textContent="Saison "+label(season);hint();
  $("delSeason").textContent=`Saison ${label(season)} löschen`;
  const nx=nextSeason(seasons[0]);$("newSeason").textContent=armed?`Saison ${label(nx)} wirklich erstellen?`:`Neue Saison ${label(nx)} erstellen`;
@@ -674,7 +675,7 @@ function render(){
  $("count").textContent=listed.length?`${tally(listed)} in dieser Saison · Zum Bearbeiten oder Löschen nach links wischen`:"";
  const items=listed.map(v=>{
   const li=el("li",null,"cell"),stripe=el("span",null,"stripe"),info=el("div",null,"info"),acts=el("div",null,"acts");
-  const total=v.people.reduce((s,k)=>s+cost(v,k),0);
+  const total=(only?[only]:v.people).reduce((s,k)=>s+cost(v,k),0);
   stripe.style.background=AREAS[v.area].c;
   const name=el("strong",AREAS[v.area].n);if(isSo(v.date)){name.append(" ");name.insertAdjacentHTML("beforeend",SUNNY);name.lastChild.setAttribute("aria-label","Wandertag")}
   info.append(name,dayLine(v),crew(v.people,isSo(v.date)));
@@ -768,7 +769,7 @@ async function change(t,id,row){
 function about(){
  const t=load("sk-sync"),d=t&&new Date(t);
  const when=d?(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}):"noch nie";
- $("about").textContent=`Version 02.01.2027 13:40 · Zuletzt abgeglichen ${when}`;
+ $("about").textContent=`Version 02.01.2027 14:50 · Zuletzt abgeglichen ${when}`;
 }
 async function refresh(){
  await flush();
