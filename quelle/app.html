@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skibüechli</title>
-<meta name="claude:search" content="Skitage-Zähler für eine Familie im Stil einer iPhone-App mit Tabs unten: Skitage erfassen und bearbeiten, pro Person Jahreskarte mit Tageskarten vergleichen und die besuchten Skigebiete als Kuchendiagramm sehen.">
+<meta name="claude:search" content="Skitage-Zähler für eine Familie im Stil einer iPhone-App mit Tabs unten: Skitage erfassen und bearbeiten, pro Person Jahreskarte mit Tageskarten vergleichen mit den besuchten Skigebieten als Farben im Balken.">
 <style>
 /* ---- Grundlagen ---- */
 :root{--bg:oklch(0.965 0.004 285);--card:oklch(1 0 0);--float:oklch(1 0 0 / .78);--ink:oklch(0.2 0.01 285);--mut:oklch(0.5 0.01 285);--line:rgb(0 0 0 / .1);--fill:rgb(0 0 0 / .06);
@@ -108,17 +108,22 @@ label.cell{cursor:pointer}
 .p label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .p input{width:120px;background:var(--fill);border:0;border-radius:calc(var(--radius) - var(--pad));padding:8px 14px;text-align:right}
 .ph{display:flex;flex-direction:column;gap:2px}
-.bar{height:8px;background:var(--fill);border-radius:99px;overflow:hidden;margin:10px 0}
-.bar i{display:block;height:100%;border-radius:inherit;background:var(--acc);background:linear-gradient(in oklch 90deg,var(--acc),var(--acc2))}.bar i.ok{background:var(--good);background:linear-gradient(in oklch 90deg,var(--good),var(--good2))}
-.bar{display:flex}.bar i.cut{border-radius:0}.bar i.so{background:var(--so);border-radius:0 99px 99px 0}
-#soKey{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;margin-bottom:12px}#soKey i{width:10px;height:10px;border-radius:50%;background:var(--so)}
+/* Länge: Anteil der Karte; Farben: Skigebiete in der Reihenfolge der Tage, Sommerfahrten gestreift */
+.bar{height:14px;background:var(--fill);border-radius:99px;overflow:hidden;margin:12px 0}
+.parts{display:flex;gap:2px;height:100%;width:0;border-radius:99px;overflow:hidden}
+.parts i{flex:1 1 0;min-width:0;border-radius:4px;background:var(--c)}
+.parts i.so,#soKey i{background:repeating-linear-gradient(135deg,var(--c) 0 4px,color-mix(in oklab,var(--c),white 55%) 4px 7px)}
+#areaKey{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 6px;font-size:min(12px,3.1vw);white-space:nowrap}
+#areaKey span,#soKey{display:flex;align-items:center;gap:.35em}#areaKey b{color:var(--ink);font-variant-numeric:tabular-nums}
+#areaKey i{flex:none;width:.7em;height:.7em;border-radius:50%;background:var(--c)}
+#soKey{--c:var(--mut);justify-content:center;font-size:12px;margin-top:8px}#soKey i{width:22px;height:10px;border-radius:4px}
 .goal{display:flex;align-items:center;gap:12px;padding-right:22px;--k:var(--acc)}.goal.ok{--k:var(--good)}.goal.none{--k:var(--mut)}
 .goal svg{flex:none;width:36px;height:36px;padding:5px;border-radius:50%;color:var(--k);background:color-mix(in oklab,var(--k) 14%,transparent);fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.goal.ok svg{padding:8px;stroke-width:2}
 .goal strong,.goal small{display:block}.goal small{font-size:14px;color:var(--mut)}
 .bad{color:var(--bad)}
-[data-view=pass] .bar i{animation:load 1s .15s cubic-bezier(.3,.8,.3,1) backwards;transition:width .6s}
+[data-view=pass] .parts{animation:load 1s .15s cubic-bezier(.3,.8,.3,1) backwards;transition:width .6s}
 @keyframes load{from{width:0}}
-@media (prefers-reduced-motion:reduce){[data-view=pass] .bar i{animation:none!important}}
+@media (prefers-reduced-motion:reduce){[data-view=pass] .parts{animation:none!important}}
 #pct{overflow:hidden;padding:0;margin-bottom:14px}#pct svg{display:block;width:100%;height:auto}
 #pctNum{font-size:40px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;fill:#fff}#pctText{font-size:13px;fill:#d5d2f0}
 /* Seilbahn im Sommer: Tag statt Nacht, Wiesen statt Schnee */
@@ -135,26 +140,6 @@ label.cell{cursor:pointer}
 #stats .total{background:var(--fill);color:var(--ink)}
 #stats .won-tag{right:96px;background:var(--good);color:var(--on)}.won-tag[hidden]{display:none}
 .confetti{position:fixed;top:-12px;width:8px;height:12px;z-index:20;pointer-events:none}
-/* ---- Statistik ---- */
-.hero{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:inset 0 1px 0 rgb(255 255 255 / .12);background:oklch(0.19 0.07 275);background:linear-gradient(in oklch 180deg,oklch(0.17 0.07 275),oklch(0.29 0.1 290) 55%,oklch(0.48 0.12 20))}
-#peaks{display:block;width:100%;height:auto}
-#peaks text{text-anchor:middle;font-weight:700}
-.peak{transform-box:fill-box;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,1.3,.4,1) both}
-.flag{animation:pop .4s .65s both;transform-box:fill-box;transform-origin:bottom left}
-.flake{fill:#fff;opacity:.8;animation:snow 7s linear infinite}
-@keyframes grow{from{transform:scaleY(0)}}@keyframes pop{from{transform:scale(0)}}
-@keyframes snow{from{transform:translateY(-20px)}to{transform:translateY(260px)}}
-#fav{text-align:center;font-weight:600;margin:14px 16px}
-@media (prefers-reduced-motion:reduce){.peak,.flag{animation:none!important}.flake{display:none}}
-#perPerson{padding:14px 18px;margin-top:14px}
-.pp{display:flex;align-items:center;gap:14px;margin-top:16px}.pp img{width:52px;height:52px;border-radius:50%;object-fit:cover}.pp>div{flex:1;min-width:0}
-.pp .top{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-variant-numeric:tabular-nums}
-.pp .mut{font-weight:400}.pp .mut b{font-size:24px;line-height:1;color:var(--ink)}
-.pp .track{height:14px;margin-top:8px}
-.pp .parts{display:flex;gap:2px;height:100%;width:0;border-radius:99px;overflow:hidden;transition:width .6s cubic-bezier(.3,.8,.3,1)}
-.pp .parts i{flex:1 1 0;min-width:0;border-radius:4px}
-.key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;margin-top:18px;font-size:13px}
-.key span{display:flex;align-items:center;gap:6px}.key i{width:10px;height:10px;border-radius:50%}
 /* ---- Skitage ---- */
 #list ul{list-style:none;margin:0 0 14px;padding-top:0;padding-bottom:0}
 #list h2{display:flex;justify-content:space-between;gap:12px;margin-top:18px}#list h2:first-child{margin-top:0}
@@ -222,7 +207,7 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:calc(var(--r) - 5px);font-size:11px;font-weight:600}
 nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 .snowfall{position:fixed;top:0;z-index:20;pointer-events:none;color:oklch(0.68 0.1 245);line-height:1}
-.lens{position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:calc(var(--r) - 5px);background:var(--g-lens);translate:calc(var(--i,0) * 100%) 0;transition:translate .5s cubic-bezier(.3,1.35,.45,1),scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+.lens{position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 4);border-radius:calc(var(--r) - 5px);background:var(--g-lens);translate:calc(var(--i,0) * 100%) 0;transition:translate .5s cubic-bezier(.3,1.35,.45,1),scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
 nav.drag .lens{scale:1.14 1.22;background:rgb(255 255 255 / .12);box-shadow:0 10px 30px rgb(0 0 0 / .18);transition:scale .3s cubic-bezier(.3,1.6,.5,1),background .2s}
 nav button[aria-current=page]{color:var(--acc)}
 nav button svg{transition:scale .35s cubic-bezier(.3,1.7,.5,1)}
@@ -255,13 +240,9 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 </div>
 <div data-view="pass" hidden>
 <div class="group" id="pct"><svg viewBox="0 0 358 126" role="img" aria-labelledby="pctNum pctText"><defs><linearGradient id="skiNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1030"/><stop offset=".65" stop-color="#2c2560"/><stop offset="1" stop-color="#8a4a63"/></linearGradient><g id="skiHut"><rect x="-16" y="-20" width="32" height="20" rx="2" style="fill:var(--hut,#5a4a78)"/><path d="M-22 -17 0 -36 22 -17Z" style="fill:var(--roof,#2b2450)"/><path d="M-11 -26.5 0 -36 11 -26.5 6 -28 0 -25 -6 -28Z" style="fill:var(--cap,#fff)"/><rect x="-11" y="-14" width="8" height="8" rx="1" fill="#ffd86b"/><rect x="3" y="-13" width="8" height="13" rx="1.5" style="fill:var(--roof,#2b2450)"/></g></defs><rect width="358" height="126" fill="url(#skiNight)"/><g class="night" fill="#fff"><circle cx="135" cy="20" r="1.2"/><circle cx="182" cy="36" r="0.9"/><circle cx="232" cy="14" r="1.1"/><circle cx="278" cy="70" r="0.8"/><circle cx="160" cy="60" r="0.8"/><circle cx="208" cy="8" r="0.7"/><circle cx="348" cy="82" r="0.9"/></g><g class="night"><circle cx="256" cy="20" r="9" fill="#f6edd0"/><circle cx="260" cy="17" r="8" fill="#171a44"/></g><g class="summer"><circle cx="252" cy="22" r="17" fill="#ffd84d" opacity=".3"/><circle cx="252" cy="22" r="11" fill="#ffd033"/><path d="M152 34a6 6 0 0 1 1-12 9 9 0 0 1 17-2 7 7 0 0 1 5 14ZM200 20a4 4 0 0 1 1-8 6 6 0 0 1 11-1 5 5 0 0 1 3 9Z" fill="#fff" opacity=".9"/></g><path d="M0 126V96L70 78 120 98 200 62 250 90 310 44 358 50V126Z" class="far" fill="#463a78"/><path d="M0 126V106C60 100 100 118 180 112S270 90 300 50C320 43 345 46 358 52V126Z" class="near" fill="#c9cbee"/><g class="summer"><g fill="#fff"><circle cx="112" cy="121" r="1.5"/><circle cx="206" cy="117" r="1.5"/><circle cx="246" cy="112" r="1.5"/><circle cx="312" cy="84" r="1.5"/><circle cx="340" cy="104" r="1.5"/></g><g fill="#ffd84d"><circle cx="132" cy="119" r="1.5"/><circle cx="222" cy="121" r="1.5"/><circle cx="300" cy="110" r="1.5"/><circle cx="330" cy="72" r="1.5"/></g><g fill="#e8568a"><circle cx="54" cy="118" r="1.5"/><circle cx="232" cy="110" r="1.5"/><circle cx="318" cy="118" r="1.5"/></g></g><path d="M62.2 108 68 92 73.8 108Z" fill="#2f2b66"/><path d="M145.3 114 150 101 154.7 114Z" fill="#2f2b66"/><path d="M156.2 115 163 96 169.8 115Z" fill="#2f2b66"/><path d="M257.0 101 262 87 267.0 101Z" fill="#2f2b66"/><path d="M339.9 57 346 40 352.1 57Z" fill="#2f2b66"/><path d="M71.4 111 80 87 88.6 111Z" fill="#1b1b45"/><path d="M87.9 113 94 96 100.1 113Z" fill="#1b1b45"/><path d="M166.6 118 176 92 185.4 118Z" fill="#1b1b45"/><path d="M263.7 103 272 80 280.3 103Z" fill="#1b1b45"/><path d="M279.2 89 285 73 290.8 89Z" fill="#1b1b45"/><path d="M347.1 63 355 41 362.9 63Z" fill="#1b1b45"/><path d="M0.8 120 8 100 15.2 120Z" fill="#1b1b45"/><path d="M42 86 314 32" stroke="#c9c6e8" stroke-width="1.6"/><use href="#skiHut" x="30" y="106"/><use href="#skiHut" x="324" y="48"/><g id="cabin" transform="translate(42 86)"><circle r="3.5" fill="#c9c6e8"/><path d="M0 0V12" stroke="#c9c6e8" stroke-width="2.5"/><rect x="-17" y="11" width="34" height="27" rx="10" fill="#e8663c"/><rect x="-12" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/><rect x="1.5" y="16" width="10.5" height="10.5" rx="3" fill="#ffd86b"/></g><text id="pctNum" x="18" y="46">–</text><text id="pctText" x="20" y="65"></text></svg></div>
-<div class="mut" id="soKey" hidden><i></i>Anteil Sommerfahrten</div>
 <div id="stats"></div>
-</div>
-<div data-view="stats" hidden>
-<div class="hero"><svg id="peaks" viewBox="0 0 360 250" role="img" aria-label="Bergpanorama: Besuche pro Skigebiet"></svg></div>
-<p id="fav"></p>
-<div class="group" id="perPerson"><strong>Skitage pro Person</strong></div>
+<div class="mut" id="areaKey"></div>
+<div class="mut" id="soKey" hidden><i></i>Gestreift: Sommerfahrten</div>
 </div>
 <div data-view="set" hidden>
 <div data-sub="root">
@@ -296,7 +277,6 @@ dialog #delYes{background:var(--bad);color:var(--on)}
 <button type="button" data-tab="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>Erfassen</button>
 <button type="button" data-tab="list"><svg viewBox="0 0 24 24"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skitage</button>
 <button type="button" data-tab="pass"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></svg>Bilanz</button>
-<button type="button" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>Statistik</button>
 <button type="button" data-tab="set"><svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Optionen</button>
 </nav>
 <script>
@@ -411,7 +391,7 @@ document.querySelectorAll("[data-price]").forEach(b=>b.onclick=()=>{
 function half(h){document.querySelectorAll("[data-half]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.half===h));document.querySelectorAll("[data-rates]").forEach(d=>d.hidden=d.dataset.rates!==h)}
 document.querySelectorAll("[data-half]").forEach(b=>b.onclick=()=>half(b.dataset.half));
 half(isSo(today())?"so":"win");
-const TITLES={add:"Erfassen",list:"Skitage",pass:"Bilanz",stats:"Statistik",set:"Optionen"};
+const TITLES={add:"Erfassen",list:"Skitage",pass:"Bilanz",set:"Optionen"};
 let tab="add";
 var only;
 function show(t){
@@ -442,11 +422,11 @@ only=null;
 $("only").onclick=()=>{only=null;render()};
 const stat={};
 for(const k in PEOPLE){
- const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),i=el("i"),s=el("i",null,"so"),res=el("div",null,"goal"),goal=el("strong"),sub=el("small"),icon=document.createElementNS("http://www.w3.org/2000/svg","svg"),txt=el("div"),l=el("label",null,"cell"),inp=el("input");l.append(el("span",PEOPLE[k].n));
+ const d=el("div",null,"group p"),h=el("div",null,"ph"),info=el("span",null,"mut"),bar=el("div",null,"bar"),parts=el("div",null,"parts"),res=el("div",null,"goal"),goal=el("strong"),sub=el("small"),icon=document.createElementNS("http://www.w3.org/2000/svg","svg"),txt=el("div"),l=el("label",null,"cell"),inp=el("input");l.append(el("span",PEOPLE[k].n));
  const av=el("img",null,"av"),who=el("div"),tag=el("span","★ Geschafft","won-tag"),total=el("span",null,"total");av.alt="";tag.hidden=true;
- who.append(el("strong",PEOPLE[k].n),info);h.append(av,who,tag);d.append(total);bar.append(i,s);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
+ who.append(el("strong",PEOPLE[k].n),info);h.append(av,who,tag);d.append(total);bar.setAttribute("role","img");bar.append(parts);inp.type="number";inp.min="0";inp.step="0.05";inp.inputMode="decimal";inp.id="pass-"+k;inp.disabled=true;l.append(inp);$("jk").append(l);d.append(h,bar,res);$("stats").append(d);
  icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.append(document.createElementNS("http://www.w3.org/2000/svg","path"));txt.append(goal,sub);res.append(icon,txt);
- stat[k]={info,av,i,s,res,goal,sub,path:icon.firstChild,inp,card:d,tag,total};
+ stat[k]={info,av,bar,parts,res,goal,sub,path:icon.firstChild,inp,card:d,tag,total};
  d.tabIndex=0;d.setAttribute("role","button");
  d.onclick=()=>{only=k;delId=null;render();show("list")};
  d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.onclick()}};
@@ -543,15 +523,9 @@ function countPct(){if(heroPct===null||matchMedia("(prefers-reduced-motion:reduc
  cancelAnimationFrame(heroFrame);const to=heroPct,t0=performance.now();paintPct(0);
  const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1100));paintPct(Math.round(to*(1-(1-p)**3)));if(p<1)heroFrame=requestAnimationFrame(step)};heroFrame=requestAnimationFrame(step)}
 new IntersectionObserver(e=>{if(e.at(-1).isIntersecting)countPct()}).observe(document.getElementById("pct"));
-// Skitage pro Person, einmal aufgebaut und danach nur aktualisiert
-const pp={};
-for(const k in PEOPLE){
- const row=el("div",null,"pp"),img=el("img"),box=el("div"),top=el("div",null,"top"),sum=el("span",null,"mut"),n=el("b"),word=el("span"),track=el("div",null,"track"),bar=el("div",null,"parts");
- avatar(img,k,false);img.alt="";track.setAttribute("role","img");sum.append(n,word);top.append(el("span",PEOPLE[k].n),sum);track.append(bar);box.append(top,track);row.append(img,box);$("perPerson").append(row);pp[k]={n,word,track,bar};
-}
-const areaKey=el("div",null,"key mut");
-for(const a of Object.values(AREAS)){const s=el("span"),dot=el("i");dot.style.background=a.c;s.append(dot,a.n);areaKey.append(s)}
-$("perPerson").append(areaKey);
+// Zeile unter den Karten: Farbe und Anzahl pro Skigebiet
+const areaCount={};
+for(const k in AREAS){const s=el("span"),b=areaCount[k]=el("b");s.style.setProperty("--c",AREAS[k].c);s.append(el("i"),AREAS[k].n,b);$("areaKey").append(s)}
 // Wetter am Skitag (Mittagswert, Open-Meteo); wird auf dem Gerät gemerkt
 const SPOTS={holzegg:[47.031,8.695,1400],brunni:[47.045,8.680,1250],ybrig:[47.012,8.790,1500]};
 let wx={};try{wx=JSON.parse(localStorage.getItem("sk-wx"))||{}}catch(e){}
@@ -621,15 +595,18 @@ function render(){
  const rows=visits.filter(v=>seasonOf(v.date)===season).sort((a,b)=>b.date.localeCompare(a.date));
  const listed=only?rows.filter(v=>v.people.includes(only)):rows;
  $("only").hidden=!only;if(only)$("only").textContent=`Nur ${PEOPLE[only].n}  ✕`;
- const ski=rows.filter(v=>!isSo(v.date)),nowSo=season===seasonOf(today())&&isSo(today());$("soKey").hidden=ski.length===rows.length;
+ const nowSo=season===seasonOf(today())&&isSo(today());$("soKey").hidden=!rows.some(v=>isSo(v.date));
  let sumAll=0,passAll=0,allSet=true;winners=[];
  for(const k in PEOPLE){
   const mine=rows.filter(v=>v.people.includes(k)),sum=mine.reduce((s,v)=>s+cost(v,k),0),price=+(passes[season]?.[k])||0,x=stat[k];
   sumAll+=sum;passAll+=price;if(price&&sum>=price)winners.push(k);if(!price)allSet=false;
   x.info.textContent=tally(mine,"\n");avatar(x.av,k,isSo(today()));x.total.textContent=chf(sum);
   const won=price>0&&sum>=price;x.card.classList.toggle("won",won);x.tag.hidden=!won;
-  const soSum=mine.filter(v=>isSo(v.date)).reduce((s,v)=>s+cost(v,k),0),full=Math.max(price,sum);
-  x.i.style.width=price?(sum-soSum)/full*100+"%":"0";x.s.style.width=price?soSum/full*100+"%":"0";x.i.className=(won?"ok":"")+(soSum?" cut":"");
+  // Gleiche Gebiete hintereinander bilden ein Stück, Sommer und Winter getrennt
+  const runs=[];for(const v of [...mine].reverse()){const so=isSo(v.date),last=runs.at(-1);if(last?.a===v.area&&last.so===so)last.c+=cost(v,k);else runs.push({a:v.area,so,c:cost(v,k)})}
+  x.parts.style.width=price?Math.min(100,sum/price*100)+"%":"0";
+  x.parts.replaceChildren(...runs.map(r=>{const i=el("i",null,r.so?"so":"");i.dataset.area=r.a;i.style.setProperty("--c",AREAS[r.a].c);i.style.flexGrow=r.c;return i}));
+  x.bar.setAttribute("aria-label",Object.keys(AREAS).map(a=>`${AREAS[a].n} ${mine.filter(v=>v.area===a).length}`).join(", "));
   x.res.className="goal"+(!price?" none":won?" ok":"");x.path.setAttribute("d",won?CHECK:nowSo?SUN[0]:FLAKE);
   const miss=`${chf(price-sum)} bis zum Ziel`,est=price&&!won?left(price-sum,mine,k,nowSo):"";
   x.goal.textContent=!price?"Noch kein Preis":won?"Karte herausgefahren":est||miss;
@@ -638,16 +615,8 @@ function render(){
  }
  $("pct").classList.toggle("so",isSo(today()));document.documentElement.classList.toggle("summer",isSo(today()));heroPct=allSet?Math.floor(sumAll/passAll*100):null;showPct(heroPct);
  $("pctText").textContent=allSet?"herausgefahren":"Preise fehlen";
- const days=k=>ski.filter(v=>v.people.includes(k)).length,most=Math.max(1,...Object.keys(PEOPLE).map(days));
- for(const k in pp){
-  const x=pp[k],n=days(k),at=a=>ski.filter(v=>v.area===a&&v.people.includes(k)).length;
-  x.n.textContent=n;x.word.textContent=n===1?" Skitag":" Skitage";x.bar.style.width=n/most*100+"%";
-  // Von links nach rechts in der Reihenfolge der Skitage; gleiche Gebiete hintereinander bilden ein Stück
-  const runs=[];for(const v of ski.filter(v=>v.people.includes(k)).reverse()){if(runs.at(-1)?.a===v.area)runs.at(-1).c++;else runs.push({a:v.area,c:1})}
-  x.bar.replaceChildren(...runs.map(r=>{const i=el("i");i.dataset.area=r.a;i.style.background=AREAS[r.a].c;i.style.flexGrow=r.c;return i}));
-  x.track.setAttribute("aria-label",Object.keys(AREAS).map(a=>`${AREAS[a].n} ${at(a)}`).join(", "));
- }
- pie(ski);celebrate();
+ for(const a in areaCount)areaCount[a].textContent=rows.filter(v=>v.area===a).length+"×";
+ celebrate();
  $("count").textContent=listed.length?`${tally(listed)} in dieser Saison · Zum Bearbeiten oder Löschen nach links wischen`:"";
  const items=listed.map(v=>{
   const li=el("li",null,"cell"),stripe=el("span",null,"stripe"),info=el("div",null,"info"),acts=el("div",null,"acts");
@@ -672,36 +641,6 @@ function render(){
  loadWeather(listed);
  // Offene Zeile (Rückfrage beim Löschen) nach dem Neuzeichnen offen lassen
  const open=delId&&[...document.querySelectorAll("#list .swipe")].find(s=>s.dataset.id===delId);if(open)open.scrollLeft=999;
-}
-
-function svgEl(parent,tag,attr,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attr)e.setAttribute(k,attr[k]);if(text!=null)e.textContent=text;parent.append(e);return e}
-let drawn="";
-function pie(rows){
- const n=rows.length,keys=Object.keys(AREAS),count=keys.map(k=>rows.filter(v=>v.area===k).length),max=Math.max(...count);
- // Nur neu zeichnen, wenn sich etwas geändert hat, sonst startet die Animation erneut
- if(drawn===count.join())return;drawn=count.join();
- const peaks=$("peaks");peaks.replaceChildren();
- // Nachtpanorama wie bei der Seilbahn; um den Lieblingsberg liegt ein warmer Schein
- const defs=svgEl(peaks,"defs",{}),sky=svgEl(defs,"linearGradient",{id:"peakSky",x1:0,y1:0,x2:0,y2:1});
- for(const [offset,c] of [[0,"#0d1030"],[.65,"#2c2560"],[1,"#8a4a63"]])svgEl(sky,"stop",{offset,"stop-color":c});
- svgEl(peaks,"rect",{width:360,height:250,fill:"url(#peakSky)"});
- for(let i=0;i<22;i++)svgEl(peaks,"circle",{cx:(i*i*53+i*29+80)%360,cy:6+(i*i*17+i*41)%96,r:i%5?.8:1.3,fill:"#fff",opacity:.35+i%4*.15});
- svgEl(peaks,"circle",{cx:320,cy:30,r:12,fill:"#f6edd0"});svgEl(peaks,"circle",{cx:326,cy:26,r:11,fill:"#121540"});
- const base=200;
- // Niedrige Berge zuerst, damit der Favorit vorne steht
- keys.map((k,i)=>({k,x:68+i*112,c:count[i]})).sort((p,q)=>p.c-q.c).forEach(({k,x,c},i)=>{
-  const ht=c?40+94*c/max:26,top=base-ht,fav=c&&c===max,g=svgEl(peaks,"g",{class:"peak",style:`animation-delay:${i*.12}s`});
-  if(fav)for(const [r,opacity] of [[44,.12],[26,.18]])svgEl(g,"circle",{cx:x,cy:top,r,fill:"#ffd86b",opacity});
-  svgEl(g,"path",{d:`M${x-112} ${base}L${x-44} ${top+ht*.45}L${x-26} ${top+ht*.5}L${x} ${top}L${x+34} ${top+ht*.42}L${x+52} ${top+ht*.4}L${x+112} ${base}Z`,style:`fill:${AREAS[k].c}`});
-  svgEl(g,"path",{d:`M${x} ${top}l15 ${ht*.18}l-8 -2l-7 6l-7 -7l-7 6Z`,fill:"#fff"});
-  if(fav){const f=svgEl(peaks,"g",{class:"flag"});svgEl(f,"path",{d:`M${x} ${top+2}v-22`,stroke:"#e8e6fa","stroke-width":2,"stroke-linecap":"round"});svgEl(f,"path",{d:`M${x+1} ${top-20}l17 6-17 6Z`,fill:"#e24b4a"})}
- });
- for(let i=0;i<40;i++)svgEl(peaks,"circle",{class:"flake",cx:(i*i*37+i*71)%360,cy:(i*i*13+i*19)%80,r:1+i%3*.6,style:`animation-delay:-${(i*1.3)%7}s`});
- svgEl(peaks,"path",{d:"M0 250V192C60 184 110 204 180 196S300 184 360 194V250Z",fill:"#c9cbee"});
- for(const [x,y,h] of [[10,200,30],[24,198,20],[122,200,26],[134,201,16],[228,198,22],[240,198,30],[350,197,28]])svgEl(peaks,"path",{d:`M${x-h*.36} ${y}L${x} ${y-h}L${x+h*.36} ${y}Z`,fill:"#1b1b45"});
- keys.forEach((k,i)=>{const x=68+i*112;svgEl(peaks,"text",{x,y:222,fill:"#1b1b45","font-size":12},AREAS[k].n);svgEl(peaks,"text",{x,y:243,fill:"#1b1b45","font-size":18},count[i]+"×")});
- const best=keys.filter((k,i)=>max&&count[i]===max).map(k=>AREAS[k].n);
- $("fav").textContent=!n?"Noch keine Gipfel erobert.":best.length>1?"Gleichstand: "+best.join(" und "):"Euer Favorit: "+best[0];
 }
 
 let dupOk="";

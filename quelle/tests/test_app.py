@@ -84,12 +84,16 @@ with sync_playwright() as p:
     expect(seite.locator("#list .wx").last).to_contain_text("−4°")
     print("Wetter: ok")
 
-    # Skitage pro Person: je ein Tag Holzegg und Brunni, Hoch-Ybrig ohne Anteil
-    seite.click("[data-tab=stats]")
-    expect(seite.locator(".pp .track").first).to_have_attribute("aria-label", "Holzegg 1, Brunni-Haggenegg 1, Hoch-Ybrig 0")
-    expect(seite.locator(".pp .mut").first).to_have_text("2 Skitage")
-    expect(seite.locator(".pp").first.locator(".parts i:visible")).to_have_count(2)
-    print("Skitage pro Person: ok")
+    # Balken der Bilanz: je ein Tag Holzegg und Brunni, Hoch-Ybrig ohne Anteil
+    expect(seite.locator("nav [data-tab]")).to_have_count(4)
+    seite.click("[data-tab=pass]")
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    expect(seite.locator("#stats .bar").first).to_have_attribute("aria-label", "Holzegg 1, Brunni-Haggenegg 1, Hoch-Ybrig 0")
+    expect(seite.locator("#stats .mut").first).to_have_text("2 Skitage")
+    expect(seite.locator("#stats .parts").first.locator("i:visible")).to_have_count(2)
+    expect(seite.locator("#areaKey")).to_have_text("Holzegg1×Brunni-Haggenegg1×Hoch-Ybrig0×")
+    expect(seite.locator("#soKey")).to_be_hidden()
+    print("Skigebiete in der Bilanz: ok")
     seite.click("[data-tab=list]")
     expect(seite.locator("main.ghost")).to_have_count(0)
 
@@ -104,9 +108,9 @@ with sync_playwright() as p:
         for(const [date,area] of [['2026-12-07','ybrig'],['2026-12-05','holzegg'],['2026-12-06','ybrig']])d.visits.push({id:date,date,area,people:['mami']});localStorage.srv=JSON.stringify(d)""")
     oeffnen()
     # Gebiete in der Reihenfolge der Skitage, nicht nach Gebiet zusammengefasst
-    seite.click("[data-tab=stats]")
-    teile = seite.locator(".pp").first.locator(".parts i").evaluate_all("l=>l.map(i=>i.dataset.area+i.style.flexGrow)")
-    assert teile == ["holzegg1", "ybrig2", "holzegg1"], teile
+    seite.click("[data-tab=pass]")
+    teile = seite.locator("#stats .parts").first.locator("i").evaluate_all("l=>l.map(i=>i.dataset.area+i.style.flexGrow)")
+    assert teile == ["holzegg49", "ybrig124", "holzegg49"], teile
     print("Reihenfolge der Gebiete: ok")
     expect(seite.locator("header select")).to_have_count(0)
     seite.click("[data-tab=set]")
@@ -142,8 +146,10 @@ with sync_playwright() as p:
     # Ohne Sommerbild erscheint das Winterbild
     if not os.path.exists(os.path.join(WURZEL, "avatar-sommer-mami.jpg")):
         expect(seite.locator("#stats .av").first).to_have_attribute("src", "avatar-winter-mami.jpg")
-    seite.click("[data-tab=stats]")
-    expect(seite.locator(".pp .mut").first).to_have_text("4 Skitage")
+    # Sommerfahrt als eigenes, gestreiftes Stück
+    expect(seite.locator("#stats .parts").first.locator("i.so")).to_have_count(1)
+    expect(seite.locator("main.ghost")).to_have_count(0)
+    expect(seite.locator("#soKey")).to_be_visible()
     seite.click("[data-tab=list]")
     expect(seite.locator("#list .sunny")).to_have_count(1)
     expect(seite.locator("#list .sum").first).to_have_text("50 Fr.")
@@ -161,7 +167,7 @@ with sync_playwright() as p:
     assert seite.evaluate("[seasonOf('2027-10-31'),seasonOf('2027-11-01'),isSo('2027-04-30'),isSo('2027-05-01')].join()") == "2026-27,2027-28,false,true"
     print("Sommer: ok")
 
-    for tab in ["pass", "stats", "set", "add"]:
+    for tab in ["pass", "set", "add"]:
         seite.click(f"[data-tab={tab}]")
     assert not fehler, fehler
     print("Keine Skriptfehler")
