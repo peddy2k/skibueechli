@@ -88,6 +88,8 @@ with sync_playwright() as p:
     expect(seite.locator("nav [data-tab]")).to_have_count(4)
     seite.click("[data-tab=pass]")
     expect(seite.locator("main.ghost")).to_have_count(0)
+    expect(seite.locator("#pctSnow circle")).to_have_count(26)
+    expect(seite.locator("#pctSnow")).to_have_css("display", "inline")
     expect(seite.locator("#stats .bar").first).to_have_attribute("aria-label", "Holzegg 1, Brunni-Haggenegg 1, Hoch-Ybrig 0")
     expect(seite.locator("#stats .mut").first).to_have_text("2 Skitage")
     expect(seite.locator("#stats .parts").first.locator("i:visible")).to_have_count(2)
@@ -139,6 +141,7 @@ with sync_playwright() as p:
     # Kein Schnee und keine Nacht im Sommer, dazu der Sommerhintergrund
     expect(seite.locator("html.summer")).to_have_count(1)
     expect(seite.locator("#pct .night:visible")).to_have_count(0)
+    expect(seite.locator("#pctSnow").first).to_have_css("display", "none")
     expect(seite.locator("#areas .snow").first).to_have_css("display", "none")
     expect(seite.locator("#areas .drift").first).to_have_css("display", "none")
     expect(seite.locator("#stats .goal strong").first).to_contain_text("Wandertage")
