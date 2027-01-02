@@ -1,5 +1,5 @@
 // Netzwerk zuerst, Cache als Reserve (ohne oder mit schwachem Empfang). Datenbankabfragen werden nie gecacht.
-const CACHE = "skitage-v5";
+const CACHE = "skitage-v6";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "avatar-winter-mami.jpg", "avatar-winter-daedi.jpg", "avatar-winter-nina.jpg",
   "avatar-sommer-mami.jpg", "avatar-sommer-daedi.jpg", "avatar-sommer-nina.jpg", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"];
