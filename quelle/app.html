@@ -414,7 +414,9 @@ function show(t){
  const k=Object.keys(TITLES),d=k.indexOf(t)-k.indexOf(tab);
  const dir=document.querySelector("nav").classList.contains("drag")?"":d?(d>0?"fwd":"back"):t==="set"&&!$("back").hidden?"pop":"";
  tab=t;document.querySelector("nav").style.setProperty("--i",k.indexOf(t));
- slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");hint();if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);$("dock").hidden=t!=="add";document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
+ slide(dir,()=>{if(t!=="list"&&typeof only==="string"){only=null;render()}openSub("root");hint();if(armed){armed=false;render()}document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==t);if(t==="list")closeRows();$("dock").hidden=t!=="add";document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("title").textContent=t==="add"&&editId?"Bearbeiten":TITLES[t];scrollTo(0,0);if(t==="pass")celebrate()})}
+// Beim Öffnen der Liste alle Einträge zugeklappt zeigen (ausgeblendet lassen sie sich nicht zurückschieben)
+function closeRows(){if(delId){delId=null;render()}document.querySelectorAll("#list .swipe").forEach(s=>s.scrollLeft=0)}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(only){only=null;render()}show(b.dataset.tab)});
 let swipeFrom=null;
 addEventListener("touchstart",e=>{
